@@ -67,23 +67,7 @@
 
  const dhaGuideHost=root.querySelector("#dhaStudyGuide");
  if(dhaGuideHost){
-  const guide={title:"DHA Dental Hygienist • Complete Study Guide",notes:notes.map(n=>({title:n[0],en:n[1],ne:n[2]})),
-   points:[
-    {title:"Patient assessment first",en:"Review medical and dental history, medicines, allergies, vital signs when indicated, and relevant risk factors before treatment.",ne:"उपचारअघि medical/dental history, औषधि, allergy, आवश्यक vital signs र जोखिम मूल्याङ्कन गर्नुहोस्।"},
-    {title:"Periodontal charting",en:"Interpret probing depth together with bleeding on probing, recession and clinical attachment level; do not diagnose from one finding alone.",ne:"Probing depth लाई BOP, recession र clinical attachment level सँगै हेर्नुहोस्; एउटै संकेतबाट मात्र निष्कर्ष ननिकाल्नुहोस्।"},
-    {title:"Biofilm control",en:"Patient education and daily plaque control are foundational; provide individualized brushing and interdental-cleaning advice.",ne:"बिरामी शिक्षा र दैनिक plaque control आधार हुन्; व्यक्तिअनुसार brushing र interdental cleaning सल्लाह दिनुहोस्।"},
-    {title:"Infection prevention",en:"Apply standard precautions to every patient and follow validated instrument reprocessing and sharps protocols.",ne:"हरेक बिरामीमा standard precautions अपनाउनुहोस् र instrument reprocessing तथा sharps protocol पालना गर्नुहोस्।"},
-    {title:"Emergency response",en:"Stop treatment, call for help, assess responsiveness and breathing, and follow current BLS/emergency protocols within training.",ne:"उपचार रोक्नुहोस्, सहयोग बोलाउनुहोस्, responsiveness र breathing जाँच्नुहोस् र तालिमअनुसार BLS/emergency protocol अपनाउनुहोस्।"},
-    {title:"Professional practice",en:"Obtain informed consent, protect privacy, document accurately and work within authorized scope and competence.",ne:"Informed consent लिनुहोस्, गोपनीयता राख्नुहोस्, सही अभिलेख गर्नुहोस् र अधिकृत कार्यक्षेत्रभित्र काम गर्नुहोस्।"}],
-   tricks:[
-    {title:"Periodontium = G-P-C-A",en:"Gingiva • Periodontal ligament • Cementum • Alveolar bone.",ne:"Periodontium का चार supporting tissues सम्झने छोटो क्रम।"},
-    {title:"History = M-A-M-R",en:"Medical conditions • Allergies • Medicines • Relevant risks.",ne:"उपचारअघि बिरामीको जोखिम सम्झन M-A-M-R प्रयोग गर्नुहोस्।"},
-    {title:"Standard precautions",en:"Hand hygiene → PPE → safe sharps → cleaning → instrument reprocessing.",ne:"संक्रमण रोकथामका मुख्य चरण क्रमसँग सम्झनुहोस्।"},
-    {title:"Emergency = S-C-A",en:"Stop treatment • Call for help • Assess the patient.",ne:"Dental chair emergency मा पहिले गर्ने सामान्य कदम।"}],
-   diagrams:[{title:"Periodontium overview",en:"Four supporting tissues: gingiva, periodontal ligament, cementum and alveolar bone.",ne:"दाँतलाई समर्थन गर्ने चार tissue: gingiva, PDL, cementum र alveolar bone।",html:'<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px"><span style="padding:10px;border:1px solid #80a9c5;border-radius:10px">Gingiva</span><span style="padding:10px;border:1px solid #80a9c5;border-radius:10px">PDL</span><span style="padding:10px;border:1px solid #80a9c5;border-radius:10px">Cementum</span><span style="padding:10px;border:1px solid #80a9c5;border-radius:10px">Alveolar bone</span></div>'}],
-   examples:[
-    {title:"Bleeding during periodontal assessment",en:"Record the site and finding, assess plaque and periodontal measurements, explain biofilm control and arrange care/reassessment within scope.",ne:"रगत आएको स्थान र निष्कर्ष लेख्नुहोस्, plaque तथा periodontal मापन जाँच्नुहोस्, biofilm control बुझाउनुहोस् र scope अनुसार care/reassessment गर्नुहोस्।"},
-    {title:"Reported drug allergy",en:"Clarify the medicine and reaction, document it, avoid assumptions and coordinate with the treating clinician when indicated.",ne:"औषधि र reaction स्पष्ट सोध्नुहोस्, अभिलेख गर्नुहोस्, अनुमान नगर्नुहोस् र आवश्यक परे treating clinician सँग समन्वय गर्नुहोस्।"}]};
+  const guide={title:"DHA Dental Hygienist • Complete Study Guide",notes:[],points:[]};
   if(window.DHPNStudyGuide) dhaGuideHost.innerHTML=window.DHPNStudyGuide.render(guide);
   else dhaGuideHost.innerHTML=notes.map(n=>"<article class=\"note\"><h3>"+n[0]+"</h3><p>"+n[1]+"</p><p class=\"np\">"+n[2]+"</p></article>").join("");
  }
