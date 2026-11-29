@@ -391,7 +391,7 @@ document.getElementById("nhpcStartFullMock")?.addEventListener("click",openNhpcM
    mock:openNhpcMock
   };
   if (window.DHPNRandomizeQuestionBank) window.DHPNRandomizeQuestionBank(bank);
-} }
+}
  window.addEventListener("dhpn-auth-changed",startSecureNHPC);
  startSecureNHPC();
 })();
