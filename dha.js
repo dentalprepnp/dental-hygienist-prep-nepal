@@ -38,8 +38,8 @@
    const mockHeading=root.querySelector("#dhaMock .muted");if(mockHeading)mockHeading.textContent=dhaMockBank.length+" प्रश्न • "+dhaMockBank.length+" मिनेट • प्रत्येक प्रश्न १ अंक";
    const guideHost=root.querySelector("#dhaStudyGuide");
    if(guideHost){
-    const guide={title:"DHA Dental Hygienist • Complete Study Guide",notes:notes.map(n=>({title:n[0],en:n[1],ne:n[2]})),points:competencyTopics.map(t=>({title:t[0],en:t[2],ne:t[3]}))};
-    if(window.DHPNStudyGuide)guideHost.innerHTML=window.DHPNStudyGuide.render(guide);
+    const guide={title:"DHA Dental Hygienist • Complete Study Guide",notes:[],points:[]};
+  if(window.DHPNStudyGuide)guideHost.innerHTML=window.DHPNStudyGuide.render(guide);
     else guideHost.innerHTML=notes.map(n=>'<article class="note"><h3>'+n[0]+'</h3><p>'+n[1]+'</p><p class="np">'+n[2]+'</p></article>').join("");
    }
    const detail=root.querySelector("#dhaTopicDetail");if(detail)detail.classList.add("hidden");
