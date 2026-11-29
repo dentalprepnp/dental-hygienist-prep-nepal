@@ -32,7 +32,7 @@ async function loadDashboard(){
    supabase.from("manual_payment_requests").select("id,user_id,plan_code,amount_paisa,transaction_reference,payer_name,payer_phone,status,admin_note,created_at").order("created_at",{ascending:false}).limit(500),
    supabase.from("memberships").select("user_id,membership_type,status,trial_started_at,trial_ends_at,paid_started_at,paid_until,created_at,updated_at").order("created_at",{ascending:false}).limit(1000)
   ]);
-  const failure=students.error||events.error||progress.error||feedback.error||payments.error;if(failure)throw failure;
+  const failure=students.error||events.error||progress.error||feedback.error||payments.error||memberships.error;if(failure)throw failure;
   const s=students.data||[],e=events.data||[],p=progress.data||[],m=memberships.data||[],byId=new Map(s.map(x=>[x.user_id,x]));
   const today=new Date();today.setHours(0,0,0,0);
   $("totalStudents").textContent=students.count??s.length;
@@ -89,7 +89,7 @@ async function loadDashboard(){
 
   const paymentRows=payments.data||[];
   const planNames={premium_30:"१ महिना",premium_90:"३ महिना",premium_180:"६ महिना",premium_365:"१ वर्ष"};
-  $("paymentRequestRows").innerHTML=paymentRows.map(x=>'<tr><td>'+date(x.created_at)+'</td><td>'+esc(x.user_id)+'</td><td>'+esc(planNames[x.plan_code]||x.plan_code)+'</td><td>रु. '+(Number(x.amount_paisa||0)/100).toLocaleString("en-IN")+'</td><td>'+esc(x.transaction_reference)+'</td><td>'+esc(x.payer_name||"—")+' / '+esc(x.payer_phone||"—")+'</td><td>'+esc(x.status==="approved"?"स्वीकृत":x.status==="rejected"?"अस्वीकृत":"Pending")+'</td><td>'+(x.status==="pending"?'<button type="button" data-payment-approve="'+esc(x.id)+'">Approve</button> <button type="button" data-payment-reject="'+esc(x.id)+'">Reject</button>':'—')+'</td></tr>').join("")||'<tr><td colspan="8">अहिलेसम्म Payment Request आएको छैन।</td></tr>';
+  $("paymentRequestRows").innerHTML=paymentRows.map(x=>{const st=byId.get(x.user_id)||{};return '<tr><td>'+date(x.created_at)+'</td><td>'+esc(st.display_name||"नाम उपलब्ध छैन")+'<br><small>'+esc(st.email||"")+'</small><br><small>'+esc(st.phone||"—")+'</small></td><td>'+esc(planNames[x.plan_code]||x.plan_code)+'</td><td>रु. '+(Number(x.amount_paisa||0)/100).toLocaleString("en-IN")+'</td><td>'+esc(x.transaction_reference)+'</td><td>'+esc(x.payer_name||"—")+' / '+esc(x.payer_phone||"—")+'</td><td>'+esc(x.status==="approved"?"स्वीकृत":x.status==="rejected"?"अस्वीकृत":"Pending")+'</td><td>'+(x.status==="pending"?'<button type="button" data-payment-approve="'+esc(x.id)+'" data-user-id="'+esc(x.user_id)+'">Approve</button> <button type="button" data-payment-reject="'+esc(x.id)+'">Reject</button>':'—')+'</td></tr>';}).join("")||'<tr><td colspan="8">अहिलेसम्म Payment Request आएको छैन।</td></tr>';
   const feedbackRows=feedback.data||[];
   $("feedbackRows").innerHTML=feedbackRows.map(x=>{const st=byId.get(x.user_id)||{};return '<tr><td>'+date(x.created_at)+'</td><td>'+esc(st.display_name||"नाम उपलब्ध छैन")+'</td><td>'+esc(st.email||"")+'</td><td>'+esc(x.category)+'</td><td style="white-space:pre-wrap;min-width:220px">'+esc(x.message)+'</td><td><select data-feedback-status="'+esc(x.id)+'"><option value="new" '+(x.status==="new"?"selected":"")+' >नयाँ</option><option value="reviewed" '+(x.status==="reviewed"?"selected":"")+' >हेरिएको</option><option value="resolved" '+(x.status==="resolved"?"selected":"")+' >समाधान</option></select><textarea data-feedback-reply="'+esc(x.id)+'" rows="3" maxlength="2000" placeholder="विद्यार्थीलाई जवाफ लेख्नुहोस्..." style="display:block;min-width:220px;width:100%;margin:6px 0;padding:8px">'+esc(x.admin_reply||"")+'</textarea><button type="button" data-feedback-save="'+esc(x.id)+'">स्थिति र जवाफ सुरक्षित गर्नुहोस्</button></td></tr>';}).join("")||'<tr><td colspan="6">अहिलेसम्म Feedback आएको छैन।</td></tr>';
 
@@ -115,7 +115,13 @@ $("paymentRequestRows").addEventListener("click",async event=>{
  try{
   const {error}=await supabase.rpc("review_manual_payment_request",{p_request_id:id,p_approve:isApprove,p_admin_note:note||null});
   if(error)throw error;
-  say(isApprove?"Payment स्वीकृत भयो र Premium सक्रिय गरियो।":"Payment Request अस्वीकृत भयो।");
+  if(isApprove){
+   const userId=button.dataset.userId;
+   const {data:membership,error:membershipError}=await supabase.from("memberships").select("membership_type,status,paid_until").eq("user_id",userId).maybeSingle();
+   if(membershipError)throw membershipError;
+   if(!membership||membership.membership_type!=="premium"||membership.status!=="active"||!membership.paid_until||new Date(membership.paid_until)<=new Date())throw new Error("Payment request स्वीकृत भयो तर Premium status पुष्टि भएन। Membership रेकर्ड जाँच्नुहोस्।");
+   say("Payment स्वीकृत भयो। Premium "+new Date(membership.paid_until).toLocaleDateString("ne-NP")+" सम्म सक्रिय छ।");
+  }else say("Payment Request अस्वीकृत भयो।");
   await loadDashboard();
  }catch(error){console.error(error);say("Payment निर्णय सफल भएन: "+error.message);button.disabled=false;}
 });
