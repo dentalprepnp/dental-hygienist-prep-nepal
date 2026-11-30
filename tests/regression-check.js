@@ -82,6 +82,11 @@ if (!html.includes("Universal navigation recovery after lazy module loading")) {
   fail("universal faculty view recovery fallback missing from index.html");
 }
 
+// Ophthalmic Topic 1 practice answers must use the separated practice bank, not the unfiltered source bank.
+const ophthalmicSource = fs.readFileSync(path.join(root, "ophthalmic-science.js"), "utf8");
+if (!ophthalmicSource.includes("const q=firstPracticeBank[i].q;const box=root.querySelector(\"#oph-exp-\"+i);")) fail("Ophthalmic Topic 1 practice answer review is not aligned with its separated practice bank");
+else if (failures.length === 0) ok("Ophthalmic Topic 1 answer review follows the separated practice question bank");
+
 // HA in-module navigation must offer a real step-back action and load the versioned module.
 const haModule = fs.readFileSync(path.join(root, "ha-module-v2.js"), "utf8");
 if (!haModule.includes("function backScreen()") || !haModule.includes('data-ha2="back"')) {
