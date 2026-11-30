@@ -454,9 +454,9 @@
   if(/kidney|nephron|alveoli|gas exchange|pacemaker|heart|blood glucose|diabetes|hypertension|respiratory|uti|thyroid|hypothyroid|hyperthyroid|peptic ulcer|organ|cranial nerve|body temperature|oxygen|pulse|blood pressure|vital sign|infection|fever|sepsis/.test(t))return "medicine";
   return "ap";
  }
- function questionTitle(q){return ''+questionTitle(q)+''+(q[4]?'<p class="np">'+esc(q[4])+'</p>':'');}
+ function questionTitle(q){return '<p>'+esc(q[0])+'</p>'+(q[4]?'<p class="np">'+esc(q[4])+'</p>':'');}
  function questionOption(q,j){return esc(q[1][j])+(q[5]&&q[5][j]?' <br><span class="np">'+esc(q[5][j])+'</span>':'');}
- function questionExplanation(q){return questionExplanation(q)+(q[6]?'<br><span class="np">'+esc(q[6])+'</span>':'');}
+ function questionExplanation(q){return esc(q[3]||'')+(q[6]?'<br><span class="np">'+esc(q[6])+'</span>':'');}
  function revisionFlashcards(){
  const cards=[
  ["A&P — Heart","Which chamber pumps oxygenated blood to the body?","Left ventricle.","मुटुको left ventricle ले oxygenated blood शरीरमा पठाउँछ।"],
@@ -573,7 +573,7 @@
  const total=state.items.length;
  state.score=state.items.reduce((sum,it,i)=>sum+(state.examAnswers[i]===state.bank[it.i][2]?1:0),0);
  const pct=Math.round(state.score/total*100),attempted=state.examAnswers.filter(x=>x!==null).length,unanswered=total-attempted,incorrect=attempted-state.score,marked=state.marked.filter(Boolean).length,accuracy=attempted?Math.round(state.score/attempted*100):0;
- const review=state.items.map((it,i)=>{const q=state.bank[it.i],a=state.examAnswers[i],ok=a===q[2];return '<article class="ha-note"><b>Q'+(i+1)+'. '+esc(q[0])+'</b><p><b>'+(a===null?'Not attempted':ok?'Correct ✓':'Incorrect ✗')+'</b></p><p>Your answer: '+(a===null?'Not answered':String.fromCharCode(65+a)+'. '+esc(q[1][a]))+'</p><p><b>Correct: '+String.fromCharCode(65+q[2])+'. '+esc(q[1][q[2]])+'</b></p><p>'+questionExplanation(q)+'</p></article>';}).join('');
+ const review=state.items.map((it,i)=>{const q=state.bank[it.i],a=state.examAnswers[i],ok=a===q[2];return '<article class="ha-note"><b>Q'+(i+1)+'. '+questionTitle(q)+'</b><p><b>'+(a===null?'Not attempted':ok?'Correct ✓':'Incorrect ✗')+'</b></p><p>Your answer: '+(a===null?'Not answered':String.fromCharCode(65+a)+'. '+questionOption(q,a))+'</p><p><b>Correct: '+String.fromCharCode(65+q[2])+'. '+questionOption(q,q[2])+'</b></p><p>'+questionExplanation(q)+'</p></article>';}).join('');
  const topicStats=topicDefs.map(topic=>{const rows=state.items.map((it,i)=>({it,i})).filter(x=>topicForQuestion(state.bank[x.it.i])===topic.id);const attemptedRows=rows.filter(x=>state.examAnswers[x.i]!==null);const correctRows=attemptedRows.filter(x=>state.examAnswers[x.i]===state.bank[x.it.i][2]);return {topic,total:rows.length,attempted:attemptedRows.length,correct:correctRows.length,pct:attemptedRows.length?Math.round(correctRows.length/attemptedRows.length*100):0};});
  const topicRows=topicStats.filter(x=>x.total).map(x=>'<p>'+esc(x.topic.name)+': '+x.correct+'/'+x.attempted+' सही ('+x.pct+'%) • '+x.total+' प्रश्न</p>').join('');
  const weakest=topicStats.filter(x=>x.attempted).sort((a,b)=>a.pct-b.pct)[0];
@@ -585,7 +585,7 @@
  function next(){if(state.mode==="full"){if(state.index<99){state.index++;renderQ();}else submitExam(false);return;}state.index++;renderQ();}
  function reviewWrong(){
   if(!state.wrongItems.length){shell("Mistake Review","<p>यस प्रयासमा गलत उत्तर छैन। उत्कृष्ट अभ्यास!</p><button data-ha2=\"practice\">Practice फेरि</button><button data-ha2=\"menu\">HA मुख्य मेनु</button>");return;}
-  const cards=state.wrongItems.map((q,i)=>'<article class="ha-note"><b>गलत प्रश्न '+(i+1)+'. '+esc(q[0])+'</b><p><b>सही उत्तर: '+String.fromCharCode(65+q[2])+'. '+esc(q[1][q[2]])+'</b></p><p>'+questionExplanation(q)+'</p></article>').join('');
+  const cards=state.wrongItems.map((q,i)=>'<article class="ha-note"><b>गलत प्रश्न '+(i+1)+'. '+questionTitle(q)+'</b><p><b>सही उत्तर: '+String.fromCharCode(65+q[2])+'. '+questionOption(q,q[2])+'</b></p><p>'+questionExplanation(q)+'</p></article>').join('');
   shell("Mistake Review — गलत उत्तरको पुनरावृत्ति",'<p>यस प्रयासमा '+state.wrongItems.length+' प्रश्न गलत भएका थिए। सही उत्तर र कारण ध्यान दिएर पढ्नुहोस्।</p>'+cards+'<button data-ha2="practice">Practice फेरि</button><button data-ha2="menu">HA मुख्य मेनु</button>');
  }
  function finish(){
