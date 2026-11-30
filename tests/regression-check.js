@@ -82,11 +82,12 @@ if (!html.includes("Universal navigation recovery after lazy module loading")) {
   fail("universal faculty view recovery fallback missing from index.html");
 }
 
+const ophthalmicSource = fs.readFileSync(path.join(root, "ophthalmic-science.js"), "utf8");
+
 // Ophthalmic Topic 1 notes must show the separated Practice MCQ count.
 if (!ophthalmicSource.includes("firstPracticeBank.length+'</b><small>Practice MCQs</small>")) fail("Ophthalmic Topic 1 notes display a stale MCQ count");
 else if (failures.length === 0) ok("Ophthalmic Topic 1 notes show the separated Practice MCQ count");
 // Ophthalmic Topic 1 practice answers must use the separated practice bank, not the unfiltered source bank.
-const ophthalmicSource = fs.readFileSync(path.join(root, "ophthalmic-science.js"), "utf8");
 if (!ophthalmicSource.includes("const q=firstPracticeBank[i].q;const box=root.querySelector(\"#oph-exp-\"+i);")) fail("Ophthalmic Topic 1 practice answer review is not aligned with its separated practice bank");
 else if (failures.length === 0) ok("Ophthalmic Topic 1 answer review follows the separated practice question bank");
 
