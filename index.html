@@ -635,7 +635,7 @@
 /* Load faculty modules only when a student opens that faculty or subject. */
 (function(){
  const byDestination={
-  ha:["ha-module-v2.js?v=47"],
+  ha:["ha-module-v2.js?v=48"],
   ophthalmic:["ophthalmic-science.js?v=155"],
   physiotherapy:["physiotherapy.js?v=168"],
   ott:["ott.js?v=23"],
@@ -837,7 +837,7 @@
    const script=document.createElement("script");
    delete window.HAStudyActions;
    delete window.ensureHAMenu;
-   script.src="ha-module-v2.js?v=46&retry=1";
+   script.src="ha-module-v2.js?v=48&retry=1";
    script.onload=()=>resolve();
    script.onerror=()=>reject(new Error("HA module download failed"));
    document.head.appendChild(script);
