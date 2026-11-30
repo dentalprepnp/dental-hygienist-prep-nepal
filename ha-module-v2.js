@@ -454,6 +454,26 @@
   if(/kidney|nephron|alveoli|gas exchange|pacemaker|heart|blood glucose|diabetes|hypertension|respiratory|uti|thyroid|hypothyroid|hyperthyroid|peptic ulcer|organ|cranial nerve|body temperature|oxygen|pulse|blood pressure|vital sign|infection|fever|sepsis/.test(t))return "medicine";
   return "ap";
  }
+ // Keep the HA study, five 20-question mock sets, and 100-question full mock disjoint.
+ const haBankPlan={
+  ap:{full:10,set:2},community:{full:25,set:5},medicine:{full:25,set:5},
+  surgery:{full:25,set:5},pharma:{full:10,set:2},path:{full:5,set:1}
+ };
+ const fullMockQs=[],mockSetPools=Array.from({length:5},()=>[]),haReservedQuestions=new Set();
+ Object.entries(haBankPlan).forEach(([topic,plan])=>{
+  const pool=qs.filter(q=>topicForQuestion(q)===topic);
+  const required=plan.full+plan.set*5;
+  if(pool.length<required)throw new Error("HA question bank split needs "+required+" "+topic+" questions, found "+pool.length);
+  const full=pool.slice(0,plan.full);
+  fullMockQs.push(...full);full.forEach(q=>haReservedQuestions.add(q));
+  for(let set=0;set<5;set++){
+   const batch=pool.slice(plan.full+set*plan.set,plan.full+(set+1)*plan.set);
+   mockSetPools[set].push(...batch);batch.forEach(q=>haReservedQuestions.add(q));
+  }
+ });
+ const practiceQs=qs.filter(q=>!haReservedQuestions.has(q));
+ if(fullMockQs.length!==100||mockSetPools.some(pool=>pool.length!==20)||practiceQs.length+200!==qs.length)
+  throw new Error("HA practice/mock bank split validation failed");
  function questionTitle(q){return '<p>'+esc(q[0])+'</p>'+(q[4]?'<p class="np">'+esc(q[4])+'</p>':'');}
  function questionOption(q,j){return esc(q[1][j])+(q[5]&&q[5][j]?' <br><span class="np">'+esc(q[5][j])+'</span>':'');}
  function questionExplanation(q){return esc(q[3]||'')+(q[6]?'<br><span class="np">'+esc(q[6])+'</span>':'');}
@@ -528,8 +548,8 @@
  stop();state.mode=mode;state.set=setNo;state.index=0;state.score=0;state.answered=false;
  state.seconds=mode==="full"?120*60:mode==="timed"?15*60:0;
  state.examAnswers=[];state.marked=[];state.wrongItems=[];state.lastAnswers=[];
- state.bank=mode==="case"?caseQs:qs;
- if(mode==="topic")state.bank=qs.filter(q=>topicForQuestion(q)===state.topic);
+ state.bank=mode==="case"?caseQs:mode==="full"?fullMockQs:mode==="mock"?mockSetPools[setNo-1]:practiceQs;
+ if(mode==="topic")state.bank=practiceQs.filter(q=>topicForQuestion(q)===state.topic);
  // Shuffle each attempt; licensing mocks follow the official NHPC subject weightage.
  const order=state.bank.map((q,i)=>i);
  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
