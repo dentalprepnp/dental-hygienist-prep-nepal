@@ -91,6 +91,15 @@ else if (failures.length === 0) ok("Ophthalmic Topic 1 notes show the separated 
 if (!ophthalmicSource.includes("const q=firstPracticeBank[i].q;const box=root.querySelector(\"#oph-exp-\"+i);")) fail("Ophthalmic Topic 1 practice answer review is not aligned with its separated practice bank");
 else if (failures.length === 0) ok("Ophthalmic Topic 1 answer review follows the separated practice question bank");
 
+// Ophthalmic Science topic-specific answer review and mock timing must stay aligned.
+for (let n = 2; n <= 13; n++) {
+  const bank = ["", "", "secondBank", "thirdBank", "fourthBank", "fifthBank", "sixthBank", "seventhBank", "eighthBank", "ninthBank", "tenthBank", "eleventhBank", "twelfthBank", "thirteenthBank"][n];
+  const handler = ophthalmicSource.slice(ophthalmicSource.indexOf('const answer' + n + '=target.closest("[data-oph' + n + '-answer]")'));
+  if (!handler.startsWith('const answer' + n + '=') || !handler.slice(0, 700).includes(bank + '[')) fail("Ophthalmic Topic " + n + " answer review is not mapped to its own question bank");
+}
+if (!ophthalmicSource.includes("const MOCK_SET_SIZE=100;") || !ophthalmicSource.includes("const MOCK_MINUTES_PER_QUESTION=0.6;") || !ophthalmicSource.includes("Math.min(activeMockBank.length-1,mockIndex+1)")) fail("Ophthalmic 100-question / 60-minute mock settings or next navigation are incorrect");
+else if (failures.length === 0) ok("Ophthalmic topic answer handlers and 100-question / 60-minute mock settings are aligned");
+
 // HA in-module navigation must offer a real step-back action and load the versioned module.
 const haModule = fs.readFileSync(path.join(root, "ha-module-v2.js"), "utf8");
 if (!haModule.includes("function backScreen()") || !haModule.includes('data-ha2="back"')) {
