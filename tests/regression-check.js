@@ -100,6 +100,10 @@ for (let n = 2; n <= 13; n++) {
 if (!ophthalmicSource.includes("const MOCK_SET_SIZE=100;") || !ophthalmicSource.includes("const MOCK_MINUTES_PER_QUESTION=0.6;") || !ophthalmicSource.includes("Math.min(activeMockBank.length-1,mockIndex+1)")) fail("Ophthalmic 100-question / 60-minute mock settings or next navigation are incorrect");
 else if (failures.length === 0) ok("Ophthalmic topic answer handlers and 100-question / 60-minute mock settings are aligned");
 
+// Ophthalmic mock bank must not reintroduce the duplicated pachymetry stem.
+if (!ophthalmicSource.includes("Optical coherence tomography (OCT) primarily provides:") || !ophthalmicSource.includes("cross-sectional images of retinal structures")) fail("Ophthalmic mock duplicate replacement is missing");
+else if (failures.length === 0) ok("Ophthalmic mock bank includes the replacement OCT question");
+
 // HA in-module navigation must offer a real step-back action and load the versioned module.
 const haModule = fs.readFileSync(path.join(root, "ha-module-v2.js"), "utf8");
 if (!haModule.includes("function backScreen()") || !haModule.includes('data-ha2="back"')) {
