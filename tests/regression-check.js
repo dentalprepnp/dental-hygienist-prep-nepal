@@ -100,6 +100,13 @@ for (let n = 2; n <= 13; n++) {
 if (!ophthalmicSource.includes("const MOCK_SET_SIZE=100;") || !ophthalmicSource.includes("const MOCK_MINUTES_PER_QUESTION=0.6;") || !ophthalmicSource.includes("Math.min(activeMockBank.length-1,mockIndex+1)")) fail("Ophthalmic 100-question / 60-minute mock settings or next navigation are incorrect");
 else if (failures.length === 0) ok("Ophthalmic topic answer handlers and 100-question / 60-minute mock settings are aligned");
 
+// Ophthalmic unfinished mock attempts must persist and restore per signed-in user.
+for (const token of ["localStorage.getItem(MOCK_STORAGE_KEY)","localStorage.setItem(MOCK_STORAGE_KEY","function restoreMock(setIndex)","function persistMock()","Resume Set ","persistMock();showFullMock();"]) {
+  if (!ophthalmicSource.includes(token)) fail("Ophthalmic mock resume persistence is missing: " + token);
+}
+if (!ophthalmicSource.includes("window.HLPAuthUser.id") || !ophthalmicSource.includes("mockDeadline<=Date.now()")) fail("Ophthalmic mock resume is not user-scoped or does not respect expired deadlines");
+else if (failures.length === 0) ok("Ophthalmic mock progress is saved per user and can be resumed with its original deadline");
+
 // Ophthalmic mock bank must not reintroduce the duplicated pachymetry stem.
 if (!ophthalmicSource.includes("Optical coherence tomography (OCT) primarily provides:") || !ophthalmicSource.includes("cross-sectional images of retinal structures")) fail("Ophthalmic mock duplicate replacement is missing");
 else if (failures.length === 0) ok("Ophthalmic mock bank includes the replacement OCT question");
