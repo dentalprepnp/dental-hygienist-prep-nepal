@@ -73,6 +73,46 @@ function renderMembership(row) {
   expiryEl.textContent = row.trial_ends_at ? `Trial समाप्त मिति: ${formatDate(row.trial_ends_at)}` : "";
   progressEl.style.width = "100%";
 }
+let expiredTrialNoticeUserId = null;
+function showExpiredTrialNotice(row, user) {
+  const end = row?.trial_ends_at ? new Date(row.trial_ends_at).getTime() : NaN;
+  const now = Date.now();
+  const premiumActive = row?.membership_type === "premium" &&
+    row?.status === "active" && !!row?.paid_until &&
+    new Date(row.paid_until).getTime() > now;
+  const trialExpired = Number.isFinite(end) && end <= now &&
+    row?.status !== "active" && !premiumActive;
+  if (!trialExpired || !user?.id || expiredTrialNoticeUserId === user.id) return;
+  expiredTrialNoticeUserId = user.id;
+
+  let notice = document.getElementById("expiredTrialLaunchNotice");
+  if (!notice) {
+    notice = document.createElement("div");
+    notice.id = "expiredTrialLaunchNotice";
+    notice.setAttribute("role", "dialog");
+    notice.setAttribute("aria-modal", "true");
+    notice.setAttribute("aria-labelledby", "expiredTrialLaunchTitle");
+    notice.style.cssText = "position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.68)";
+    notice.innerHTML = `
+      <div style="width:min(100%,480px);padding:24px;border-radius:20px;background:var(--card-bg,#fff);color:var(--text-color,#0f172a);box-shadow:0 20px 60px rgba(0,0,0,.28);text-align:center">
+        <div aria-hidden="true" style="font-size:38px;margin-bottom:8px">⏳</div>
+        <p class="eyebrow" style="margin:0 0 8px">HEALTHPREP MEMBERSHIP</p>
+        <h2 id="expiredTrialLaunchTitle" style="margin:0 0 12px">तपाईंको ७ दिने Free Trial समाप्त भयो</h2>
+        <p style="line-height:1.65;margin:0 0 10px">Trial सुरु भएको मितिबाट ७ दिन पूरा भएपछि अवधि समाप्त हुन्छ। यस अवधिमा App नचलाएको भए पनि Trial समय थपिँदैन।</p>
+        <p style="line-height:1.65;margin:0 0 18px">पढाइ जारी राख्न आफ्नो Premium योजना छान्नुहोस्। बैंकमा भुक्तानी पुष्टि भएपछि मात्र Premium सक्रिय हुनेछ।</p>
+        <div style="display:grid;gap:10px">
+          <button type="button" id="expiredTrialChoosePlan" class="primary">Premium योजना हेर्नुहोस्</button>
+          <button type="button" id="expiredTrialClose" class="secondary">अहिले पछि हेर्छु</button>
+        </div>
+      </div>`;
+    document.body.appendChild(notice);
+    notice.querySelector("#expiredTrialChoosePlan")?.addEventListener("click", () => {
+      notice.remove();
+      panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    notice.querySelector("#expiredTrialClose")?.addEventListener("click", () => notice.remove());
+  }
+}
 function showTrialConsent(user) {
   if (!panel) return;
   panel.classList.remove("hidden");
@@ -213,6 +253,7 @@ async function loadMembership(user) {
   }
   document.getElementById("trialConsentBox")?.remove();
   renderMembership(data);
+  showExpiredTrialNotice(data, user);
 }
 supabase.auth.onAuthStateChange((event, session) => {
   const user = session?.user || null;
