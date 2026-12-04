@@ -95,11 +95,14 @@ function showExpiredTrialNotice(row, user) {
     notice.style.cssText = "position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.68)";
     notice.innerHTML = `
       <div style="width:min(100%,480px);padding:24px;border-radius:20px;background:var(--card-bg,#fff);color:var(--text-color,#0f172a);box-shadow:0 20px 60px rgba(0,0,0,.28);text-align:center">
-        <div aria-hidden="true" style="font-size:38px;margin-bottom:8px">⏳</div>
-        <p class="eyebrow" style="margin:0 0 8px">HEALTHPREP MEMBERSHIP</p>
-        <h2 id="expiredTrialLaunchTitle" style="margin:0 0 12px">तपाईंको ७ दिने Free Trial समाप्त भयो</h2>
-        <p style="line-height:1.65;margin:0 0 10px">Trial सुरु भएको मितिबाट ७ दिन पूरा भएपछि अवधि समाप्त हुन्छ। यस अवधिमा App नचलाएको भए पनि Trial समय थपिँदैन।</p>
-        <p style="line-height:1.65;margin:0 0 18px">पढाइ जारी राख्न आफ्नो Premium योजना छान्नुहोस्। बैंकमा भुक्तानी पुष्टि भएपछि मात्र Premium सक्रिय हुनेछ।</p>
+        <div aria-hidden="true" style="font-size:38px;margin-bottom:8px">🙏</div>
+        <p class="eyebrow" style="margin:0 0 8px">HEALTH LICENSE PREPARATION NEPAL</p>
+        <h2 id="expiredTrialLaunchTitle" style="margin:0 0 14px">आदरणीय विद्यार्थी महानुभावहरूमा हार्दिक अभिवादन!</h2>
+        <p style="line-height:1.75;margin:0 0 12px">तपाईंहरूको Health License तयारीमा पर्न गएको असुविधाप्रति हामी हार्दिक क्षमाप्रार्थी छौँ।</p>
+        <p style="line-height:1.75;margin:0 0 12px">HealthPrep तपाईंहरूको अध्ययन र सफलताको यात्रालाई सहज, व्यवस्थित र प्रभावकारी बनाउने उद्देश्यले तयार गरिएको हो। तपाईंहरूको ७ दिने निःशुल्क Trial अवधि समाप्त भएको छ। यस अवधिमा App प्रयोग गर्न नपाउनुभएको भए पनि तपाईंहरूको तयारीमा कुनै बाधा नपरोस् भन्ने हाम्रो चाहना छ।</p>
+        <p style="line-height:1.75;margin:0 0 12px">थप तयारीका लागि Premium सेवा लिन सक्नुहुन्छ। उपलब्ध अध्ययन सामग्री, MCQ अभ्यास, Mock Test तथा अन्य सुविधाहरू प्रयोग गरी आफ्नो तयारीलाई अझ मजबुत बनाउन सक्नुहुनेछ।</p>
+        <p style="line-height:1.75;font-weight:700;margin:0 0 8px">तपाईंहरूको सफलता नै हाम्रो मुख्य उद्देश्य हो। ❤️</p>
+        <p style="line-height:1.6;margin:0 0 18px">HealthPrep परिवारप्रति विश्वास र साथ दिनुभएकोमा हार्दिक धन्यवाद।</p>
         <div style="display:grid;gap:10px">
           <button type="button" id="expiredTrialChoosePlan" class="primary">Premium योजना हेर्नुहोस्</button>
           <button type="button" id="expiredTrialClose" class="secondary">अहिले पछि हेर्छु</button>
