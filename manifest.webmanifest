@@ -1,12 +1,12 @@
 {
-  "name": "Health License Preparation Nepal",
-  "short_name": "HL Preparation",
+  "name": "License Preparation | HealthPrep Nepal",
+  "short_name": "License Prep",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f7fa",
-  "theme_color": "#075985",
-  "description": "Health License Preparation Nepal — bilingual exam preparation for multiple health faculties.",
+  "background_color": "#f3faf6",
+  "theme_color": "#087443",
+  "description": "HealthPrep — Health License Preparation Nepal. Bilingual health-professional licensing exam preparation.",
   "icons": [
     {
       "src": "icon.svg",
