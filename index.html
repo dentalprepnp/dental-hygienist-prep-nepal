@@ -994,8 +994,8 @@
     return true;
   }
   document.addEventListener("click",function(event){
-    var card=event.target.closest(".track-card[data-tab]");
-    if(card){event.preventDefault();event.stopImmediatePropagation();openView(card.dataset.tab);return;}
+    /* Faculty-card clicks are handled by the membership + lazy-module loader
+       and then by app.js. Do not intercept them here in capture phase. */
     var back=event.target.closest("[data-back-exams]");
     if(back){event.preventDefault();event.stopImmediatePropagation();openView("home");requestAnimationFrame(function(){var directory=document.querySelector(".exam-tracks");if(directory)directory.scrollIntoView({behavior:"auto",block:"start"});});}
   },true);
