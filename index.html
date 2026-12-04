@@ -688,9 +688,19 @@
    document.body.appendChild(notice);
    notice.querySelector("#facultyMembershipPlansButton").addEventListener("click",()=>{
     notice.remove();
-    panel?.classList.remove("hidden");
-    panel?.scrollIntoView({behavior:"smooth",block:"start"});
-    document.getElementById("membershipPlanGrid")?.scrollIntoView({behavior:"smooth",block:"center"});
+    const membershipPanel=document.getElementById("membershipPanel");
+    const planGrid=document.getElementById("membershipPlanGrid");
+    if(membershipPanel){
+     membershipPanel.classList.remove("hidden");
+     membershipPanel.hidden=false;
+     membershipPanel.style.display="block";
+     membershipPanel.scrollIntoView({behavior:"auto",block:"start"});
+    }
+    if(planGrid){
+     planGrid.scrollIntoView({behavior:"smooth",block:"center"});
+     planGrid.setAttribute("tabindex","-1");
+     planGrid.focus({preventScroll:true});
+    }
    });
    notice.querySelector("#facultyMembershipCloseButton").addEventListener("click",()=>notice.remove());
   }
