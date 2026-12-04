@@ -1,6 +1,6 @@
 /* Membership protection: do not persist the app shell or study scripts for offline use.
    Content must be fetched online so a revoked/expired membership cannot keep using cached lessons. */
-const CACHE="hl-preparation-v668-online-membership-gate";
+const CACHE="healthprep-v669-branding-online-membership-gate";
 const ASSETS=[
  "./assets/qr-payment.png","./manifest.webmanifest","./icon.svg"
 ];
