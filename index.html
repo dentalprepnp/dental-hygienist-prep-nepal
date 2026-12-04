@@ -22,7 +22,7 @@
 
 <main>
   <section class="hero">
-    <p class="eyebrow">FREE LICENSE EXAM PRACTICE</p>
+    <p class="eyebrow">HEALTHPREP · LICENSE EXAM PRACTICE</p>
     <h1>तयारी आजैदेखि सुरु गरौँ।</h1>
     <p>NHPC तथा अन्य स्वास्थ्यसम्बन्धी लाइसेन्स परीक्षाका लागि English MCQ र नेपाली व्याख्या।</p>
     <div class="hero-actions">
@@ -184,7 +184,7 @@
 
 
 <section id="accountPanel" class="account-panel hidden" aria-label="Student account">
-  <div class="account-heading"><div><p class="eyebrow">STUDENT ACCOUNT</p><h2>विद्यार्थी Login / Signup</h2><p>Account बनाएर आफ्नो पढाइको प्रगति सुरक्षित राख्नुहोस्।</p></div><span class="account-lock">🔐</span></div>
+  <div class="account-heading"><div><p class="eyebrow">HEALTHPREP · LICENSE PREPARATION</p><h2>विद्यार्थी Login / Signup</h2><p>HealthPrep मा स्वागत छ। Account बनाएर आफ्नो पढाइको प्रगति सुरक्षित राख्नुहोस्।</p></div><span class="account-lock">🔐</span></div>
   <form id="accountForm" class="account-form">
     <label id="accountNameLabel" class="hidden" for="accountName">नाम (Signup गर्दा अनिवार्य)</label>
     <input id="accountName" class="hidden" type="text" maxlength="60" autocomplete="name" placeholder="आफ्नो नाम लेख्नुहोस्">
@@ -223,13 +223,13 @@
   <label for="weeklyExamFaculty">आफ्नो Faculty छान्नुहोस्</label>
   <select id="weeklyExamFaculty"><option value="">Faculty load हुँदैछ...</option></select>
   <div id="weeklyExamList" class="weekly-exam-list"><p class="muted">Faculty छानेपछि scheduled exam देखिन्छ।</p></div>
-  <p class="weekly-exam-note">यो HL Preparation को अभ्यास परीक्षा हो, आधिकारिक licensing examination होइन।</p>
+  <p class="weekly-exam-note">यो HealthPrep को अभ्यास परीक्षा हो, आधिकारिक licensing examination होइन।</p>
 </section>
 
 <button id="adminDashboardButton" class="secondary hidden" type="button" style="margin:10px 12px">🔐 Admin Portal खोल्नुहोस्</button>
 
 <section id="adminDashboard" class="admin-dashboard hidden" aria-label="Admin Dashboard">
- <div class="admin-dashboard-head"><div><p class="eyebrow">PRIVATE ADMIN AREA</p><h2>📊 HL Preparation Admin Dashboard</h2><p class="muted">विद्यार्थी र App गतिविधिको सारांश</p></div><div class="admin-dashboard-actions"><button id="adminRefresh" class="secondary" type="button">↻ Refresh</button><button id="adminClose" class="secondary" type="button">बन्द गर्नुहोस्</button></div></div>
+ <div class="admin-dashboard-head"><div><p class="eyebrow">PRIVATE ADMIN AREA</p><h2>📊 HealthPrep Admin Dashboard</h2><p class="muted">विद्यार्थी र App गतिविधिको सारांश</p></div><div class="admin-dashboard-actions"><button id="adminRefresh" class="secondary" type="button">↻ Refresh</button><button id="adminClose" class="secondary" type="button">बन्द गर्नुहोस्</button></div></div>
  <p id="adminStatus" class="muted" role="status">Admin अनुमति जाँच हुँदैछ...</p>
  <div class="admin-dashboard-grid">
   <div class="admin-dashboard-card"><small>कुल विद्यार्थी Accounts</small><strong id="adminTotalStudents">—</strong></div>
@@ -613,7 +613,7 @@
  <p id="feedbackStatus" role="status" aria-live="polite" class="muted"></p>
  <div class="feedback-history"><h3>📨 मेरा सुझाव र Admin का जवाफ</h3><div id="studentFeedbackHistory" aria-live="polite"><p class="muted">लोड हुँदैछ...</p></div></div>
 </section>
-\n<footer><b>HL Preparation</b><span>Made for learning in Nepal 🇳🇵</span><small>Educational practice only • Verify current official syllabus</small><nav class="footer-links" aria-label="Footer links"><a href="about.html">हाम्रोबारे</a><a href="privacy.html">Privacy Policy</a><a href="https://github.com/dentalprepnp/dental-hygienist-prep-nepal/issues">Feedback</a></nav></footer>
+\n<footer><b>License Preparation · HealthPrep</b><span>Made for learning in Nepal 🇳🇵</span><small>Educational practice only • Verify current official syllabus</small><nav class="footer-links" aria-label="Footer links"><a href="about.html">हाम्रोबारे</a><a href="privacy.html">Privacy Policy</a><a href="https://github.com/dentalprepnp/dental-hygienist-prep-nepal/issues">Feedback</a></nav></footer>
 <script>
 /* Login required before opening any faculty, subject, notes, MCQ or mock test. */
 (function(){
@@ -971,7 +971,7 @@
 (function(){
   function openView(name){
     var target=document.getElementById(name+"View");
-    if(!target){console.warn("HL Preparation: missing view",name+"View");return false;}
+    if(!target){console.warn("HealthPrep: missing view",name+"View");return false;}
     document.querySelectorAll(".view").forEach(function(view){
       view.classList.add("hidden");
       view.style.removeProperty("display");
