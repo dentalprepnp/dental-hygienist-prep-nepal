@@ -25,6 +25,28 @@ topLoginButton?.addEventListener("click", async () => {
   authPanel?.scrollIntoView({ behavior: "smooth", block: "center" });
   $("accountEmail")?.focus({ preventScroll: true });
 });
+$("googleLoginButton")?.addEventListener("click", async () => {
+  const button = $("googleLoginButton");
+  if (button) button.disabled = true;
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: "https://dentalprepnp.github.io/dental-hygienist-prep-nepal/"
+      }
+    });
+    if (error) throw error;
+  } catch (error) {
+    const raw = String(error?.message || "");
+    const lower = raw.toLowerCase();
+    let friendly = "Google Login सुरु हुन सकेन। केही समयपछि फेरि प्रयास गर्नुहोस्।";
+    if (lower.includes("provider is not enabled") || lower.includes("unsupported provider") || lower.includes("google")) {
+      friendly = "Google Login सुविधा तयार हुँदैछ। Supabase मा Google Provider को Client ID र Client Secret सेट गरेपछि मात्र Login चल्नेछ। अहिले Email/Password Login प्रयोग गर्नुहोस्।";
+    }
+    message(friendly, "error");
+    if (button) button.disabled = false;
+  }
+});
 accountAccessButton?.addEventListener("click", () => {
   authPanel?.classList.remove("hidden");
   authPanel?.scrollIntoView({ behavior: "smooth", block: "center" });
