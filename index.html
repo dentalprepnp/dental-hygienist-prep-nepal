@@ -684,17 +684,13 @@
    notice.setAttribute("aria-modal","true");
    notice.setAttribute("aria-labelledby","facultyMembershipNoticeTitle");
    notice.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.72);display:flex;align-items:center;justify-content:center;padding:18px";
-   notice.innerHTML='<div style="width:min(100%,460px);background:var(--card,#fff);color:var(--text,#0f172a);border-radius:20px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.35);text-align:center"><div style="font-size:38px" aria-hidden="true">👑</div><h2 id="facultyMembershipNoticeTitle" style="margin:8px 0 10px">Free Trial समाप्त भयो</h2><p id="facultyMembershipNoticeText" style="line-height:1.65;margin:0 0 18px">नमस्ते! तपाईंको ७ दिनको Free Trial समाप्त भएको छ। Faculty पढ्न Premium Membership आवश्यक छ।</p><button id="facultyMembershipPlansButton" type="button" class="primary" style="width:100%;margin-bottom:10px">Premium Plans / Trial विकल्प</button><button id="facultyMembershipCloseButton" type="button" class="secondary" style="width:100%">पछि हेर्छु</button></div>';
+   notice.innerHTML='<div style="width:min(100%,460px);background:var(--card,#fff);color:var(--text,#0f172a);border-radius:20px;padding:24px;box-shadow:0 20px 70px rgba(0,0,0,.35);text-align:center"><div style="font-size:38px" aria-hidden="true">👑</div><h2 id="facultyMembershipNoticeTitle" style="margin:8px 0 10px">Free Trial समाप्त भयो</h2><p id="facultyMembershipNoticeText" style="line-height:1.65;margin:0 0 18px">नमस्ते! तपाईंको ७ दिनको Free Trial समाप्त भएको छ। Faculty पढ्न Premium Membership आवश्यक छ।</p><button id="facultyMembershipPlansButton" type="button" class="primary" style="width:100%;margin-bottom:10px">Premium योजना र शुल्क हेर्नुहोस्</button><button id="facultyMembershipCloseButton" type="button" class="secondary" style="width:100%">पछि हेर्छु</button></div>';
    document.body.appendChild(notice);
    notice.querySelector("#facultyMembershipPlansButton").addEventListener("click",()=>{
     notice.remove();
     panel?.classList.remove("hidden");
     panel?.scrollIntoView({behavior:"smooth",block:"start"});
-    if(reason==="no_membership"){
-     document.getElementById("trialConsentBox")?.scrollIntoView({behavior:"smooth",block:"center"});
-    }else{
-     document.getElementById("membershipPlanGrid")?.scrollIntoView({behavior:"smooth",block:"center"});
-    }
+    document.getElementById("membershipPlanGrid")?.scrollIntoView({behavior:"smooth",block:"center"});
    });
    notice.querySelector("#facultyMembershipCloseButton").addEventListener("click",()=>notice.remove());
   }
