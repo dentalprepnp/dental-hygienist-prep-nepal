@@ -29,11 +29,12 @@ async function loadDashboard(){
    supabase.from("app_events").select("session_id,user_id,event_type,faculty,details,created_at").order("created_at",{ascending:false}).limit(2000),
    supabase.from("user_progress").select("user_id,progress_key,progress_data,updated_at").order("updated_at",{ascending:false}).limit(3000),
    supabase.from("student_feedback").select("id,user_id,category,message,status,admin_reply,replied_at,created_at").order("created_at",{ascending:false}).limit(500),
-   supabase.from("manual_payment_requests").select("id,user_id,plan_code,amount_paisa,transaction_reference,payer_name,payer_phone,status,admin_note,created_at").order("created_at",{ascending:false}).limit(500),
-   supabase.from("memberships").select("user_id,membership_type,status,trial_started_at,trial_ends_at,paid_started_at,paid_until,created_at,updated_at").order("created_at",{ascending:false}).limit(1000)
+   supabase.from("manual_payment_requests").select("id,user_id,plan_code,faculty_code,faculty_plan_code,amount_paisa,transaction_reference,payer_name,payer_phone,status,admin_note,created_at").order("created_at",{ascending:false}).limit(500),
+   supabase.from("memberships").select("user_id,membership_type,status,trial_started_at,trial_ends_at,paid_started_at,paid_until,created_at,updated_at").order("created_at",{ascending:false}).limit(1000),
+   supabase.from("faculty_memberships").select("user_id,faculty_code,status,paid_started_at,paid_until,active_plan_code,paid_duration_days,updated_at").order("updated_at",{ascending:false}).limit(2000)
   ]);
-  const failure=students.error||events.error||progress.error||feedback.error||payments.error||memberships.error;if(failure)throw failure;
-  const s=students.data||[],e=events.data||[],p=progress.data||[],m=memberships.data||[],byId=new Map(s.map(x=>[x.user_id,x]));
+  const failure=students.error||events.error||progress.error||feedback.error||payments.error||memberships.error||facultyMemberships.error;if(failure)throw failure;
+  const s=students.data||[],e=events.data||[],p=progress.data||[],m=memberships.data||[],fm=facultyMemberships.data||[],byId=new Map(s.map(x=>[x.user_id,x]));
   const today=new Date();today.setHours(0,0,0,0);
   $("totalStudents").textContent=students.count??s.length;
   $("activeToday").textContent=new Set(e.filter(x=>new Date(x.created_at)>=today).map(x=>x.session_id)).size;
@@ -54,8 +55,10 @@ async function loadDashboard(){
    const type=x.membership_type==="premium"?"Premium":"Free Trial";
    return '<tr><td>'+esc(st.display_name||"नाम उपलब्ध छैन")+'</td><td>'+esc(st.email||"")+'</td><td>'+type+'</td><td>'+date(x.trial_started_at)+'</td><td>'+date(x.trial_ends_at)+'</td><td>'+date(x.paid_until)+'</td><td>'+state+'</td></tr>';
   }).join("");
-  $("trialActiveCount").textContent=trialActive;$("trialExpiredCount").textContent=trialExpired;$("premiumActiveCount").textContent=premiumActive;$("membershipRecordCount").textContent=m.length;
-  $("membershipRows").innerHTML=membershipRows||'<tr><td colspan="7">Membership रेकर्ड छैन।</td></tr>';
+  const facultyNames={dental_hygiene:"Dental Hygienist",ha:"HA / General Medicine",ophthalmic:"Ophthalmic",physiotherapy:"Physiotherapy",ott:"OTT",radiotherapy:"Radiotherapy",radiography:"Radiography",mlt:"MLT / CMLT",anesthesia:"B.Sc. Anaesthesia",bmlt:"BMLT",dpharm:"D.Pharm",bpharm:"B.Pharm"};
+  const facultyMembershipRows=fm.map(x=>{const st=byId.get(x.user_id)||{};const active=x.status==="active"&&new Date(x.paid_until).getTime()>now;if(active)premiumActive++;return '<tr><td>'+esc(st.display_name||"नाम उपलब्ध छैन")+'</td><td>'+esc(st.email||"")+'</td><td>'+esc((facultyNames[x.faculty_code]||x.faculty_code)+' Premium')+'</td><td>—</td><td>—</td><td>'+date(x.paid_until)+'</td><td>'+(active?"सक्रिय":"समाप्त")+'</td></tr>';}).join("");
+  $("trialActiveCount").textContent=trialActive;$("trialExpiredCount").textContent=trialExpired;$("premiumActiveCount").textContent=premiumActive;$("membershipRecordCount").textContent=m.length+fm.length;
+  $("membershipRows").innerHTML=membershipRows+facultyMembershipRows||'<tr><td colspan="7">Membership रेकर्ड छैन।</td></tr>';
   $("membershipAdminStatus").textContent=memberships.error?"Membership सूचीका लागि admin read policy चाहिन्छ। supabase/admin-membership-read.sql SQL Editor मा चलाउनुहोस्।":"अन्तिम अपडेट: "+date(new Date())+" • "+m.length+" membership records देखाइयो (अधिकतम १,०००)";
   $("progressRows").innerHTML=p.map(x=>{const st=byId.get(x.user_id)||{};return '<tr><td>'+esc(st.display_name||"नाम उपलब्ध छैन")+'</td><td>'+esc(st.email||"")+'</td><td>'+esc(progressLabel(x.progress_key))+'</td><td>'+esc(progressSummary(x.progress_key,x.progress_data))+'</td><td>'+date(x.updated_at)+'</td></tr>';}).join("")||'<tr><td colspan="5">Cloud Progress Sync भएको छैन।</td></tr>';
   const counts={};e.forEach(x=>counts[x.faculty||"अन्य"]=(counts[x.faculty||"अन्य"]||0)+1);
