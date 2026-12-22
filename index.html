@@ -251,13 +251,24 @@
   <div style="height:8px;border-radius:99px;background:#dbeafe;overflow:hidden;margin:12px 0"><div id="trialProgress" style="height:100%;width:0%;background:linear-gradient(90deg,#2563eb,#0d9488);transition:width .3s"></div></div>
   <p id="membershipExpiry" class="muted"></p>
   <p class="membership-note">एक विद्यार्थीले जम्मा ७ दिन मात्र Trial पाउँछ। अर्को Faculty खोल्दा समय थपिँदैन। Trial पछि Premium चाहिन्छ; Trial सकिएपछि आफैँ रकम काटिँदैन।</p>
-  <div class="section-head" style="margin-top:20px"><div><p class="eyebrow">PREMIUM MEMBERSHIP</p><h3>आफ्नो योजना छान्नुहोस्</h3></div></div>
-  <div id="membershipPlanGrid" class="membership-plan-grid premium-tier-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0">
-    <button type="button" class="membership-plan-card premium-tier-gold" data-plan-code="premium_30"><span class="tier-icon">🥇</span><small class="tier-name">GOLD</small><strong>१ महिना</strong><b>रु. ७००</b><span class="tier-caption">सुरुवाती योजना</span><span class="plan-select">यो योजना छान्नुहोस् →</span></button>
-    <button type="button" class="membership-plan-card premium-tier-platinum" data-plan-code="premium_90"><span class="tier-icon">💠</span><small class="tier-name">PLATINUM</small><strong>३ महिना</strong><b>रु. १,५००</b><span class="tier-caption">थप बचतसहित</span><span class="plan-select">यो योजना छान्नुहोस् →</span></button>
-    <button type="button" class="membership-plan-card premium-tier-diamond" data-plan-code="premium_180"><span class="tier-icon">💎</span><small class="tier-name">DIAMOND</small><strong>६ महिना</strong><b>रु. २,५००</b><span class="tier-caption">लोकप्रिय योजना</span><span class="plan-select">यो योजना छान्नुहोस् →</span></button>
-    <button type="button" class="membership-plan-card premium-tier-royal" data-plan-code="premium_365"><span class="tier-icon">👑</span><small class="tier-name">ROYAL</small><strong>१ वर्ष</strong><b>रु. ४,०००</b><span class="tier-caption">सबैभन्दा लामो पहुँच</span><span class="plan-select">यो योजना छान्नुहोस् →</span></button>
-  </div>
+  <div class="section-head" style="margin-top:20px"><div><p class="eyebrow">FACULTY-WISE PREMIUM</p><h3>आफ्नो Faculty को प्याकेज छान्नुहोस्</h3></div></div>
+  <label for="membershipFacultySelect" class="muted">Faculty छान्नुहोस्</label>
+  <select id="membershipFacultySelect" class="portal-select" style="width:100%;max-width:560px;margin:8px 0">
+    <option value="dental_hygiene">Dental Hygienist</option>
+    <option value="ha">HA / General Medicine</option>
+    <option value="ophthalmic">Ophthalmic</option>
+    <option value="physiotherapy">Physiotherapy</option>
+    <option value="ott">Operation Theatre Technology</option>
+    <option value="radiotherapy">Radiotherapy</option>
+    <option value="radiography">Radiography</option>
+    <option value="mlt">MLT / CMLT</option>
+    <option value="anesthesia">B.Sc. Anaesthesia</option>
+    <option value="bmlt">BMLT</option>
+    <option value="dpharm">D.Pharm</option>
+    <option value="bpharm">B.Pharm</option>
+  </select>
+  <p id="membershipFacultyHeading" class="muted">Dental Hygienist • Diploma प्याकेज</p>
+  <div id="membershipPlanGrid" class="membership-plan-grid premium-tier-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0"></div>
   <div id="membershipCheckout" class="membership-checkout hidden" style="padding:14px;border:1px solid #bfdbfe;border-radius:14px"></div>
   <h3 style="margin-top:18px">मेरो Payment Request</h3>
   <div id="myPaymentRequests" class="muted">Login गरेपछि आफ्ना Payment Request देखिनेछन्।</div>
@@ -754,9 +765,25 @@
    panel?.scrollIntoView({behavior:"smooth",block:"start"});
    return;
   }
+  const facultyCodeByRoute = {
+   nhpc:"dental_hygiene",oralPath:"dental_hygiene",dentalMaterials:"dental_hygiene",
+   oralAnatomy:"dental_hygiene",dentalPublicHealth:"dental_hygiene",dentalRadiology:"dental_hygiene",
+   dentalPharmacy:"dental_hygiene",dentalEthics:"dental_hygiene",foodNutrition:"dental_hygiene",
+   epidemiology:"dental_hygiene",ha:"ha",ophthalmic:"ophthalmic",physiotherapy:"physiotherapy",
+   ott:"ott",radiotherapy:"radiotherapy",radiography:"radiography",mlt:"mlt",
+   anesthesia:"anesthesia",bmlt:"bmlt",dpharm:"dpharm",bpharm:"bpharm"
+  };
+  const facultyCode = facultyCodeByRoute[key];
+  if(!facultyCode){
+   console.warn("No membership faculty mapping for route:",key);
+   showFacultyMembershipNotice("check_failed");
+   return;
+  }
+  window.HLPSetMembershipFaculty?.(facultyCode);
   let membershipResult;
-  try{membershipResult=await membershipCheck();}catch(error){membershipResult={allowed:false,reason:"check_failed"};}
+  try{membershipResult=await membershipCheck(facultyCode);}catch(error){membershipResult={allowed:false,reason:"check_failed"};}
   if(!membershipResult?.allowed){
+   window.HLPSetMembershipFaculty?.(facultyCode);
    showFacultyMembershipNotice(membershipResult?.reason);
    return;
   }
@@ -889,7 +916,7 @@
 })();
 </script>
 <script src="app.js?v=213"></script>
-<script type="module" src="auth.js?v=13"></script>\n<script type="module" src="membership.js?v=5"></script>
+<script type="module" src="auth.js?v=13"></script>\n<script type="module" src="membership.js?v=6"></script>
 <script type="module" src="progress-sync.js?v=4"></script>
 <script type="module" src="admin-dashboard.js?v=6"></script>
 <script type="module" src="feedback.js?v=3"></script>
