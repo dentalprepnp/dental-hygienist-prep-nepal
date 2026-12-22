@@ -190,7 +190,7 @@ window.HLPCheckMembershipAccess = async function (facultyCode = activeFacultyCod
   try {
     const legacyFaculty = facultyCode === "dha" || facultyCode === "loksewa";
     if (!FACULTY_LABELS[facultyCode] && !legacyFaculty) return { allowed:false, reason:"check_failed" };
-    if (!legacyFaculty) activeFacultyCode = facultyCode;
+    activeFacultyCode = facultyCode;
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
     if (sessionError || !sessionData?.session?.user) return { allowed:false, reason:"login" };
     const { data: legacyRows, error: refreshError } = await supabase.rpc("refresh_membership_status");
