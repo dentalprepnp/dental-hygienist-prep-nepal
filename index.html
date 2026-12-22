@@ -719,11 +719,15 @@
    notice.querySelector("#facultyMembershipCloseButton").addEventListener("click",()=>notice.remove());
   }
   notice.querySelector("#facultyMembershipNoticeTitle").textContent=packagePending?"यो प्याकेज पछि थपिनेछ":expired?"Free Trial समाप्त भयो":noMembership?"Free Trial सुरु गर्नुहोस्":"Membership जाँच आवश्यक";
-  notice.querySelector("#facultyMembershipNoticeText").textContent=expired
-   ?"नमस्ते! तपाईंको ७ दिनको Free Trial समाप्त भएको छ। Faculty र अध्ययन सामग्री खोल्न Premium Membership लिनुहोस्।"
-   :noMembership
-    ?"नमस्ते! Trial सुरु गर्न सहमति दिएर ७ दिनको Free Trial सुरु गर्न सक्नुहुन्छ, वा Premium Plan छानेर Payment गर्नुहोस्।"
-    :"नमस्ते! Membership जाँच हुन सकेन। Internet जाँचेर फेरि प्रयास गर्नुहोस्। सुरक्षा कारणले Faculty अहिले बन्द छ।";
+  notice.querySelector("#facultyMembershipNoticeText").textContent=packagePending
+   ?"DHA र Loksewa का प्याकेज यस चरणमा परिवर्तन गरिएको छैन। तिनका लागि छुट्टै प्याकेज थप्ने काम बाँकी छ।"
+   :expired
+    ?"नमस्ते! तपाईंको ७ दिनको Free Trial समाप्त भएको छ। Faculty र अध्ययन सामग्री खोल्न Premium Membership लिनुहोस्।"
+    :noMembership
+     ?"नमस्ते! Trial सुरु गर्न सहमति दिएर ७ दिनको Free Trial सुरु गर्न सक्नुहुन्छ, वा Premium Plan छानेर Payment गर्नुहोस्।"
+     :"नमस्ते! Membership जाँच हुन सकेन। Internet जाँचेर फेरि प्रयास गर्नुहोस्। सुरक्षा कारणले Faculty अहिले बन्द छ।";
+  const planButton=notice.querySelector("#facultyMembershipPlansButton");
+  if(planButton){planButton.disabled=packagePending;planButton.textContent=packagePending?"प्याकेज पछि उपलब्ध हुनेछ":"Premium योजना र शुल्क हेर्नुहोस्";}
   notice.style.display="flex";
  }
  function loadOne(src){
