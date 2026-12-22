@@ -188,14 +188,22 @@ window.HLPSetMembershipFaculty = function(code) {
 };
 window.HLPCheckMembershipAccess = async function (facultyCode = activeFacultyCode) {
   try {
-    if (!FACULTY_LABELS[facultyCode]) return { allowed:false, reason:"check_failed" };
-    activeFacultyCode = facultyCode;
+    const legacyFaculty = facultyCode === "dha" || facultyCode === "loksewa";
+    if (!FACULTY_LABELS[facultyCode] && !legacyFaculty) return { allowed:false, reason:"check_failed" };
+    if (!legacyFaculty) activeFacultyCode = facultyCode;
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
     if (sessionError || !sessionData?.session?.user) return { allowed:false, reason:"login" };
-    const { error: refreshError } = await supabase.rpc("refresh_membership_status");
+    const { data: legacyRows, error: refreshError } = await supabase.rpc("refresh_membership_status");
     if (refreshError) {
       console.error("Trial status refresh failed:", refreshError);
       return { allowed:false, reason:"check_failed" };
+    }
+    if (legacyFaculty) {
+      const row = Array.isArray(legacyRows) ? legacyRows[0] : legacyRows;
+      const now = Date.now();
+      const trialActive = row?.status === "trial" && !!row.trial_ends_at && new Date(row.trial_ends_at).getTime() > now;
+      const premiumActive = row?.membership_type === "premium" && row?.status === "active" && !!row.paid_until && new Date(row.paid_until).getTime() > now;
+      return { allowed:trialActive || premiumActive, reason:trialActive ? "trial" : premiumActive ? "premium" : "package_pending", membership:row, facultyCode };
     }
     const { data, error } = await supabase.rpc("get_faculty_membership_status", { p_faculty_code: facultyCode });
     if (error) {
