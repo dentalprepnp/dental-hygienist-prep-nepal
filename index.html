@@ -679,12 +679,15 @@
   const status=document.getElementById("membershipStatus");
   const expired=reason==="expired";
   const noMembership=reason==="no_membership";
+  const packagePending=reason==="package_pending";
   if(status){
-   status.textContent=expired
-    ?"नमस्ते! तपाईंको ७ दिनको Free Trial समाप्त भएको छ। पढाइ जारी राख्न Premium Membership लिनुहोस्।"
-    :noMembership
-      ?"नमस्ते! Trial सुरु गर्न Membership panel मा सहमति दिएर Free Trial सुरु गर्नुहोस् वा Premium Membership लिनुहोस्।"
-      :"नमस्ते! Membership जाँच हुन सकेन। Internet जाँचेर फेरि प्रयास गर्नुहोस्। सुरक्षा कारणले Faculty अहिले बन्द छ।";
+   status.textContent=packagePending
+    ?"DHA र Loksewa का नयाँ प्याकेज यस चरणमा परिवर्तन गरिएको छैन। यी Faculty का प्याकेज छुट्टै चरणमा थपिनेछन्।"
+    :expired
+      ?"नमस्ते! तपाईंको ७ दिनको Free Trial समाप्त भएको छ। पढाइ जारी राख्न Premium Membership लिनुहोस्।"
+      :noMembership
+        ?"नमस्ते! Trial सुरु गर्न Membership panel मा सहमति दिएर Free Trial सुरु गर्नुहोस् वा Premium Membership लिनुहोस्।"
+        :"नमस्ते! Membership जाँच हुन सकेन। Internet जाँचेर फेरि प्रयास गर्नुहोस्। सुरक्षा कारणले Faculty अहिले बन्द छ।";
    status.dataset.kind="warning";
   }
   let notice=document.getElementById("facultyMembershipNotice");
@@ -715,7 +718,7 @@
    });
    notice.querySelector("#facultyMembershipCloseButton").addEventListener("click",()=>notice.remove());
   }
-  notice.querySelector("#facultyMembershipNoticeTitle").textContent=expired?"Free Trial समाप्त भयो":noMembership?"Free Trial सुरु गर्नुहोस्":"Membership जाँच आवश्यक";
+  notice.querySelector("#facultyMembershipNoticeTitle").textContent=packagePending?"यो प्याकेज पछि थपिनेछ":expired?"Free Trial समाप्त भयो":noMembership?"Free Trial सुरु गर्नुहोस्":"Membership जाँच आवश्यक";
   notice.querySelector("#facultyMembershipNoticeText").textContent=expired
    ?"नमस्ते! तपाईंको ७ दिनको Free Trial समाप्त भएको छ। Faculty र अध्ययन सामग्री खोल्न Premium Membership लिनुहोस्।"
    :noMembership
@@ -766,12 +769,12 @@
    return;
   }
   const facultyCodeByRoute = {
-   nhpc:"dental_hygiene",oralPath:"dental_hygiene",dentalMaterials:"dental_hygiene",
+   nhpc:"dental_hygiene",basicPeriodontology:"dental_hygiene",oralPath:"dental_hygiene",dentalMaterials:"dental_hygiene",
    oralAnatomy:"dental_hygiene",dentalPublicHealth:"dental_hygiene",dentalRadiology:"dental_hygiene",
    dentalPharmacy:"dental_hygiene",dentalEthics:"dental_hygiene",foodNutrition:"dental_hygiene",
    epidemiology:"dental_hygiene",ha:"ha",ophthalmic:"ophthalmic",physiotherapy:"physiotherapy",
    ott:"ott",radiotherapy:"radiotherapy",radiography:"radiography",mlt:"mlt",
-   anesthesia:"anesthesia",bmlt:"bmlt",dpharm:"dpharm",bpharm:"bpharm"
+   anesthesia:"anesthesia",bmlt:"bmlt",dpharm:"dpharm",bpharm:"bpharm",dha:"dha",loksewa:"loksewa"
   };
   const facultyCode = facultyCodeByRoute[key];
   if(!facultyCode){
