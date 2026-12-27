@@ -160,6 +160,12 @@ if (!/create policy "Students read own payment history"[\s\S]*?auth\.uid\(\) = u
 if (!/revoke all on function public\.complete_verified_membership_payment\(text,text,jsonb\) from public, anon, authenticated/i.test(planSql) || !/grant execute on function public\.complete_verified_membership_payment\(text,text,jsonb\) to service_role/i.test(planSql)) fail("Verified payment activation RPC is not service-role-only");
 if (!/if v_admin_id is null or not exists[\s\S]*?public\.admin_users where user_id = v_admin_id/i.test(paymentSql)) fail("Manual payment approval is missing its admin authorization check");
 else if (failures.length === 0) ok("Membership, payment-history, verified-payment, and manual-payment admin guards are present");
+const adminPortalJs = fs.readFileSync(path.join(root, "admin-portal.js"), "utf8");
+if (!/data-faculty-code=.*faculty_code/.test(adminPortalJs) ||
+    !/from\("faculty_memberships"\)[\s\S]*?eq\("faculty_code",facultyCode\)/.test(adminPortalJs) ||
+    !/from\("memberships"\)/.test(adminPortalJs)) {
+  fail("Manual payment approval must verify faculty-specific memberships as well as legacy memberships");
+}
 
 const liveAdminSql = fs.readFileSync(path.join(root, "supabase", "migrations", "202611230003_weekly_live_exam_admin_schedule_and_paper.sql"), "utf8");
 for (const fn of ["hlp_admin_schedule_live_exam", "hlp_admin_build_live_exam_paper", "hlp_admin_publish_live_exam_schedule"]) {
