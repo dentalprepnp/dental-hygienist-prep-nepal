@@ -346,7 +346,7 @@ function setupPlanCheckout() {
     if (!target) return;
     if (!activeUserId) { target.textContent = "आफ्ना Payment Request हेर्न Login गर्नुहोस्।"; return; }
     const { data, error } = await supabase.from("manual_payment_requests")
-      .select("id,plan_code,faculty_code,faculty_plan_code,amount_paisa,transaction_reference,status,created_at,admin_note")
+      .select("id,plan_code,faculty_code,faculty_plan_code,amount_paisa,transaction_reference,receipt_path,status,created_at,admin_note")
       .order("created_at", { ascending: false }).limit(20);
     if (error) { target.textContent = "Payment विवरण लोड हुन सकेन।"; console.error(error); return; }
     target.innerHTML = (data || []).map(row => {
@@ -355,7 +355,7 @@ function setupPlanCheckout() {
       const plan = row.faculty_plan_code || row.plan_code || "Plan";
       return '<div class="checkout-pending" style="margin:8px 0"><strong>' + escapeHtml(faculty) + ' • ' +
         escapeHtml(plan) + ' • ' + formatNPRFromPaisa(row.amount_paisa) + '</strong><p>Transaction ID: ' +
-        escapeHtml(row.transaction_reference) + '<br>स्थिति: ' + status + '<br>पठाएको मिति: ' + formatDate(row.created_at) +
+        escapeHtml(row.transaction_reference) + '<br>Screenshot: ' + (row.receipt_path ? 'अपलोड गरिएको' : 'अपलोड छैन') + '<br>स्थिति: ' + status + '<br>पठाएको मिति: ' + formatDate(row.created_at) +
         (row.admin_note ? '<br>Admin टिप्पणी: ' + escapeHtml(row.admin_note) : '') + '</p></div>';
     }).join("") || "अहिलेसम्म Payment Request पठाइएको छैन।";
   }
@@ -374,10 +374,12 @@ function setupPlanCheckout() {
       '<div><span>तह</span><strong>' + (FACULTY_LEVELS[code] === "bachelor" ? "Bachelor" : "Diploma") + '</strong></div>',
       '<div><span>अवधि</span><strong>' + months + ' महिना (' + button.dataset.days + ' दिन)</strong></div>',
       '<div class="checkout-total"><span>जम्मा तिर्नुपर्ने</span><strong>' + formatNPRFromPaisa(pricePaisa) + '</strong></div></div>',
-      qrImageUrl ? '<div style="text-align:center"><img src="' + qrImageUrl + '" alt="Premium payment QR" style="max-width:260px;width:100%;height:auto"></div><div class="checkout-pending" style="margin:12px auto;max-width:560px;text-align:left"><strong>भुक्तानी गर्ने तरिका</strong><p>आफ्नो बैंक वा डिजिटल वालेटबाट QR Scan गरी छानिएको Faculty को रकम भुक्तानी गर्नुहोस्।</p><p>भुक्तानीपछि प्राप्त Transaction ID / Reference Number तल राखेर Payment Request पठाउनुहोस्।</p><p>बैंकमा रकम आएको पुष्टि भएपछि मात्र यो Faculty को Premium सक्रिय हुनेछ।</p></div>' :
+      qrImageUrl ? '<div style="text-align:center"><img src="' + qrImageUrl + '" alt="Premium payment QR" style="max-width:260px;width:100%;height:auto"><p><a href="' + qrImageUrl + '" download="HealthPrep-Payment-QR.png" class="smallbtn" style="display:inline-block;text-decoration:none">QR Save गर्नुहोस्</a></p></div><div class="checkout-pending" style="margin:12px auto;max-width:560px;text-align:left"><strong>भुक्तानी गर्ने तरिका</strong><p>आफ्नो बैंक वा डिजिटल वालेटबाट QR Scan गरी छानिएको Faculty को रकम भुक्तानी गर्नुहोस्।</p><p>भुक्तानीपछि प्राप्त Transaction ID / Reference Number तल राखेर Payment Request पठाउनुहोस्।</p><p>बैंकमा रकम आएको पुष्टि भएपछि मात्र यो Faculty को Premium सक्रिय हुनेछ।</p></div>' :
       '<div class="checkout-pending"><strong>भुक्तानी QR उपलब्ध छैन</strong><p>QR Code जडान नभएसम्म कृपया रकम नपठाउनुहोस्।</p></div>',
       '<form id="manualPaymentForm" class="portal-form" style="max-width:560px;margin:12px auto">',
       '<label for="paymentReference">Transaction ID / Reference Number</label><input id="paymentReference" maxlength="120" minlength="4" required placeholder="बैंक / Wallet बाट आएको Reference ID">',
+      '<label for="paymentReceipt">Payment Screenshot (ऐच्छिक, JPG/PNG/WEBP • अधिकतम 5 MB)</label><input id="paymentReceipt" type="file" accept="image/jpeg,image/png,image/webp">',
+      '<p class="portal-muted">Screenshot ले जाँच गर्न सजिलो बनाउँछ। Transaction ID भने अनिवार्य छ।</p>',
       '<label for="paymentPayerName">भुक्तानी गर्ने व्यक्तिको नाम (ऐच्छिक)</label><input id="paymentPayerName" maxlength="100" placeholder="नाम">',
       '<label for="paymentPayerPhone">सम्पर्क नम्बर (ऐच्छिक)</label><input id="paymentPayerPhone" maxlength="30" inputmode="tel" placeholder="मोबाइल नम्बर">',
       '<button class="checkout-pay-button" type="submit" ' + (!qrImageUrl ? 'disabled' : '') + '>' + (qrImageUrl ? 'Payment Request पठाउनुहोस्' : 'QR जडान भएपछि खुल्नेछ') + '</button>',
@@ -394,14 +396,32 @@ function setupPlanCheckout() {
       const message = document.getElementById("manualPaymentMessage");
       if (!activeUserId) { message.textContent = "पहिले Login गर्नुहोस्।"; return; }
       submitButton.disabled = true; submitButton.textContent = "Request पठाउँदै...";
+      const receiptFile = document.getElementById("paymentReceipt")?.files?.[0] || null;
+      const allowedTypes = ["image/jpeg","image/png","image/webp"];
+      if (receiptFile && (!allowedTypes.includes(receiptFile.type) || receiptFile.size > 5 * 1024 * 1024)) {
+        message.textContent = "JPG, PNG वा WEBP Screenshot मात्र (अधिकतम 5 MB) अपलोड गर्नुहोस्।";
+        submitButton.disabled = false; submitButton.textContent = "Payment Request पठाउनुहोस्"; return;
+      }
+      let receiptPath = null;
+      if (receiptFile) {
+        const extension = receiptFile.type === "image/jpeg" ? "jpg" : receiptFile.type.split("/")[1];
+        receiptPath = activeUserId + "/receipts/" + crypto.randomUUID() + "." + extension;
+        const { error: uploadError } = await supabase.storage.from("payment-receipts").upload(receiptPath, receiptFile, { contentType: receiptFile.type, upsert: false });
+        if (uploadError) {
+          message.textContent = "Screenshot Upload भएन: " + uploadError.message;
+          submitButton.disabled = false; submitButton.textContent = "Payment Request पठाउनुहोस्"; return;
+        }
+      }
       const { error } = await supabase.rpc("submit_faculty_payment_request", {
         p_faculty_code: code,
         p_plan_code: planCode,
         p_transaction_reference: document.getElementById("paymentReference").value.trim(),
         p_payer_name: document.getElementById("paymentPayerName").value.trim() || null,
-        p_payer_phone: document.getElementById("paymentPayerPhone").value.trim() || null
+        p_payer_phone: document.getElementById("paymentPayerPhone").value.trim() || null,
+        p_receipt_path: receiptPath
       });
       if (error) {
+        if (receiptPath) await supabase.storage.from("payment-receipts").remove([receiptPath]);
         message.textContent = error.message || "Payment Request पठाउन सकिएन।";
         submitButton.disabled = false; submitButton.textContent = "Payment Request पठाउनुहोस्"; return;
       }
