@@ -8,7 +8,7 @@
   <title>License Preparation | HealthPrep Nepal</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=306">
+  <link rel="stylesheet" href="styles.css?v=307">
 </head>
 <body data-app-page="home">
 <header class="topbar">
@@ -85,7 +85,12 @@
         <span class="exam-category-icon">🇳🇵</span><span class="exam-category-copy"><b>NHPC Licensing</b><small>सबै NHPC Faculty / Programs एउटै ठाउँमा</small></span><span class="exam-category-count">10</span><span class="exam-category-chevron">⌄</span>
       </button>
       <div id="nhpcExamPanel" class="exam-category-panel hidden">
-        <div class="track-grid">
+        <div class="faculty-search-box">
+          <label for="nhpcFacultySearch">🔎 NHPC Faculty खोज्नुहोस्</label>
+          <input id="nhpcFacultySearch" type="search" placeholder="जस्तै: HA, Dental, MLT, Radiography..." autocomplete="off">
+          <small id="nhpcFacultySearchCount" aria-live="polite">१० वटा Faculty उपलब्ध छन्</small>
+        </div>
+        <div class="track-grid" id="nhpcFacultyGrid">
           <button class="track-card track-ophthalmic" data-tab="ophthalmic"><span class="track-icon">👁️</span><b>PCL Ophthalmic Science / Ophthalmic Technique</b><small>NHPC • Ophthalmic Assistant</small><span class="track-action">तयारी खोल्नुहोस् →</span></button>
           <button class="track-card track-physiotherapy" data-tab="physiotherapy"><span class="track-icon">🧑‍⚕️</span><b>Certificate in Physiotherapy (PCL/CPT)</b><small>NHPC • Physiotherapy</small><span class="track-action">तयारी खोल्नुहोस् →</span></button>
           <button class="track-card track-mlt" data-tab="ott"><span class="track-icon">🏥</span><b>Operation Theatre Technology (OTT)</b><small>NHPC • OT Technician</small><span class="track-action">तयारी खोल्नुहोस् →</span></button>
@@ -950,6 +955,33 @@
 
 
 
+<script>
+/* Faculty-only search: filters only NHPC programme cards and never changes access or content. */
+(function(){
+ const input=document.getElementById("nhpcFacultySearch");
+ const grid=document.getElementById("nhpcFacultyGrid");
+ const count=document.getElementById("nhpcFacultySearchCount");
+ if(!input||!grid||!count)return;
+ const cards=Array.from(grid.querySelectorAll(".track-card"));
+ const empty=document.createElement("p");
+ empty.className="faculty-search-empty hidden";
+ empty.textContent="मिल्दो Faculty भेटिएन। अर्को नाम वा छोटकरी शब्द खोज्नुहोस्।";
+ grid.after(empty);
+ function filter(){
+   const term=input.value.trim().toLocaleLowerCase();
+   let shown=0;
+   cards.forEach(card=>{
+     const match=!term||card.textContent.toLocaleLowerCase().includes(term);
+     card.classList.toggle("faculty-search-hidden",!match);
+     if(match)shown++;
+   });
+   count.textContent=term?shown+" वटा Faculty भेटिए":cards.length+" वटा Faculty उपलब्ध छन्";
+   empty.classList.toggle("hidden",shown!==0);
+ }
+ input.addEventListener("input",filter);
+ input.addEventListener("search",filter);
+})();
+</script>
 <script>
 /* Independent subject search with visible suggestions and reliable navigation. */
 (function(){
