@@ -1537,3 +1537,16 @@ body[data-app-page="profile"] #studentFeedback:not(.hidden){display:block!import
 .exam-category-panel{padding:3px 2px 8px}
 :root[data-theme="dark"] .trust-policy-details,:root[data-theme="dark"] .exam-category-toggle{background:#152635;border-color:var(--line);color:var(--ink)}
 @media(max-width:520px){.exam-category-toggle{padding:12px}.exam-category-icon{width:36px;height:36px}}
+
+
+/* Compact, dedicated NHPC Faculty search */
+.faculty-search-box{display:grid;gap:6px;margin:12px 0 14px;padding:12px 13px;border:1px solid #cde6ef;border-radius:14px;background:linear-gradient(135deg,#f0f9fc,#f7fcf9)}
+.faculty-search-box label{font-size:12px;font-weight:800;color:#075985}
+.faculty-search-box input{width:100%;min-height:43px;padding:10px 12px;border:1px solid #c8dce5;border-radius:10px;background:#fff;color:#17384a;font:inherit;font-size:13px;outline:none}
+.faculty-search-box input:focus{border-color:#0b83a5;box-shadow:0 0 0 3px #0b83a51c}
+.faculty-search-box small{font-size:11px;color:#587080}
+.faculty-search-hidden{display:none!important}
+.faculty-search-empty{margin:8px 0;padding:15px;text-align:center;border:1px dashed #b8d4df;border-radius:12px;color:var(--muted);font-size:12px}
+:root[data-theme="dark"] .faculty-search-box{background:linear-gradient(135deg,#152d3b,#18352e);border-color:#315c76}
+:root[data-theme="dark"] .faculty-search-box label{color:#b9edff}
+:root[data-theme="dark"] .faculty-search-box input{background:#10202d;border-color:#315c76;color:#e7f0f7}
