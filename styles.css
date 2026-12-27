@@ -1514,3 +1514,26 @@ body[data-app-page="profile"] #studentFeedback:not(.hidden){display:block!import
 
 /* Hide the floating top Back pill; keep native browser/Android Back handling intact. */
 #dhpnUniversalBack{display:none!important}
+
+
+/* Simplified home and exam selection */
+.trust-policy-details{margin:14px 0;border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.trust-policy-details>summary{padding:13px 15px;font-size:13px;font-weight:700;color:var(--blue);cursor:pointer;list-style:none}
+.trust-policy-details>summary::-webkit-details-marker{display:none}
+.trust-policy-details>summary:after{content:"＋";float:right;font-size:16px}
+.trust-policy-details[open]>summary:after{content:"−"}
+.trust-policy-details .trust-policy{margin:0;border:0;border-radius:0}
+.premium-notice-prices{display:flex;flex-wrap:wrap;gap:7px}
+.premium-notice-prices span{padding:7px 10px;border-radius:9px;background:#e8f5fb;color:#07577f;font-size:12px}
+.exam-category-toggle{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:15px;background:#f9fcfd;color:var(--ink)}
+.exam-category-group{margin:10px 0}
+.exam-category-copy{display:grid;gap:2px;flex:1;min-width:0}
+.exam-category-copy b{font-size:14px}
+.exam-category-copy small{font-size:11px;color:var(--muted)}
+.exam-category-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#e7f5ef;font-size:21px}
+.exam-category-count{font-size:11px;font-weight:800;color:var(--blue);background:#e5f3fa;padding:4px 8px;border-radius:20px}
+.exam-category-chevron{font-size:19px;color:var(--muted);transition:transform .18s ease}
+.exam-category-toggle.is-open .exam-category-chevron{transform:rotate(180deg)}
+.exam-category-panel{padding:3px 2px 8px}
+:root[data-theme="dark"] .trust-policy-details,:root[data-theme="dark"] .exam-category-toggle{background:#152635;border-color:var(--line);color:var(--ink)}
+@media(max-width:520px){.exam-category-toggle{padding:12px}.exam-category-icon{width:36px;height:36px}}
