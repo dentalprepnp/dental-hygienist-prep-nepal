@@ -123,6 +123,14 @@ const precacheBlock = sw.match(/const ASSETS=\[([\s\S]*?)\];/);
 if (!precacheBlock || /ha-module-v2\.js/.test(precacheBlock[1])) fail("HA module is still precached during app installation");
 else ok("HA module is excluded from install precache and is fetched on demand");
 
+// Radiotherapy must expose a complete 100-question, 60-minute mock with a 50% app pass benchmark.
+const radiotherapySource = fs.readFileSync(path.join(root, "radiotherapy.js"), "utf8");
+if (!radiotherapySource.includes("const fullMockBank=[...mock,...imagingMock,...radiationMock,...equipmentMock,...advancedMock,...coreMock]") ||
+    !radiotherapySource.includes('mode==="fullMock"?pool.slice().sort(()=>Math.random()-0.5).slice(0,100)') ||
+    !radiotherapySource.includes("left=3600") || !radiotherapySource.includes("passed=pct>=50")) {
+  fail("Radiotherapy full-syllabus mock is not configured for 100 questions, 60 minutes, and 50% pass");
+} else ok("Radiotherapy full-syllabus mock uses 100 questions, 60 minutes, and a 50% app pass benchmark");
+
 // Student Help must not disclose administrative or private platform information.
 const helpPath = path.join(root, "supabase", "functions", "student-help", "index.ts");
 const helpSource = fs.readFileSync(helpPath, "utf8");
