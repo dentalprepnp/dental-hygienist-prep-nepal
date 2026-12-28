@@ -501,23 +501,30 @@ function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 $("#startMock").addEventListener("click",startMock);
 function startMock(){
   if(!mockBankQuestions.length){$("#mockArea").textContent="सुरक्षित Mock Test सामग्री लोड हुँदैछ। Login र Membership जाँच गर्नुहोस्.";return;}
-  clearInterval(mockTimer);mockQuestions=shuffle(mockBankQuestions).slice(0,10);mockIndex=0;mockAnswers={};secondsLeft=600;
+  clearInterval(mockTimer);mockQuestions=shuffle(mockBankQuestions).slice(0,100);mockIndex=0;mockAnswers={};mockFinished=false;
+  secondsLeft=Math.min(3600,mockQuestions.length*36);
   $("#mockIntro").classList.add("hidden");renderMock();
-  mockTimer=setInterval(()=>{secondsLeft--;const t=$("#timer");if(t)t.textContent=`${Math.floor(secondsLeft/60)}:${String(secondsLeft%60).padStart(2,"0")}`;if(secondsLeft<=0)finishMock()},1000);
+  mockTimer=setInterval(()=>{secondsLeft--;const t=$("#timer");if(t)t.textContent=`${Math.floor(secondsLeft/60)}:${String(secondsLeft%60).padStart(2,"0")}`;if(secondsLeft<=0)finishMock(true)},1000);
 }
 function renderMock(){
-  if(mockIndex>=mockQuestions.length){finishMock();return}
+  if(mockIndex>=mockQuestions.length){finishMock(false);return;}
   const q=mockQuestions[mockIndex];
-  $("#mockArea").innerHTML=`<div class="qtop"><span>QUESTION ${mockIndex+1} OF 10</span><span class="timer" id="timer">${Math.floor(secondsLeft/60)}:${String(secondsLeft%60).padStart(2,"0")}</span></div><article class="question">${qText(q)}<div class="options">${q[2].map((o,i)=>`<button class="option" data-mock="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join("")}</div><div class="nextrow"><span class="muted">Choose one answer</span><button class="smallbtn" id="mockNext">Next</button></div></article>`;
-  $$("#mockArea [data-mock]").forEach(b=>b.addEventListener("click",()=>{mockAnswers[mockIndex]=Number(b.dataset.mock);$$("#mockArea [data-mock]").forEach(x=>{x.classList.toggle("correct",Number(x.dataset.mock)===q[3]);x.classList.toggle("wrong",Number(x.dataset.mock)===mockAnswers[mockIndex]&&mockAnswers[mockIndex]!==q[3])});}));
-  $("#mockNext").addEventListener("click",()=>{mockIndex++;renderMock()});
+  const timerText=`${Math.floor(secondsLeft/60)}:${String(secondsLeft%60).padStart(2,"0")}`;
+  $("#mockArea").innerHTML=`<div class="qtop"><span>QUESTION ${mockIndex+1} OF ${mockQuestions.length}</span><span class="timer" id="timer">${timerText}</span></div><article class="question">${qText(q)}<div class="options">${q[2].map((o,i)=>`<button class="option ${mockAnswers[mockIndex]===i?"selected":""}" data-mock="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join("")}</div><div class="nextrow"><button class="smallbtn" id="mockPrev" ${mockIndex===0?"disabled":""}>Previous</button><span class="muted">${Object.keys(mockAnswers).length}/${mockQuestions.length} answered</span><button class="smallbtn" id="mockNext">${mockIndex===mockQuestions.length-1?"Submit test":"Next"}</button></div></article>`;
+  $$("#mockArea [data-mock]").forEach(btn=>btn.addEventListener("click",()=>{mockAnswers[mockIndex]=Number(btn.dataset.mock);renderMock();}));
+  $("#mockPrev").addEventListener("click",()=>{mockIndex=Math.max(0,mockIndex-1);renderMock();});
+  $("#mockNext").addEventListener("click",()=>{if(mockIndex===mockQuestions.length-1)finishMock(false);else{mockIndex++;renderMock();}});
 }
-function finishMock(){
-  clearInterval(mockTimer);let score=0;mockQuestions.forEach((q,i)=>{if(mockAnswers[i]===q[3])score++});
-  saved.attempted+=10;saved.correct+=score;saved.best=Math.max(saved.best,score*10);persist();
-  $("#mockArea").innerHTML=`<div class="result"><p>MOCK TEST COMPLETED</p><strong>${score}/10</strong><b>${score*10}%</b><p>${score>=8?"Excellent effort!":score>=5?"Good attempt. Review the explanations.":"Keep practising. Revise the notes and try again."}</p><button class="primary" id="reviewMock">Review answers</button> <button class="secondary" id="againMock">Try again</button></div><div id="reviewList"></div>`;
-  $("#reviewMock").addEventListener("click",()=>{$("#reviewList").innerHTML=mockQuestions.map((q,i)=>`<article class="note answer-review ${mockAnswers[i]===q[3]?"review-correct":"review-wrong"}"><h3>${i+1}. ${q[0]}</h3><p>Your answer: ${mockAnswers[i]===undefined?"Not answered":q[2][mockAnswers[i]]}</p><p><b>Correct: ${q[2][q[3]]}</b></p><p>${q[4]} ${q[5]}</p><span class="pill">${mockAnswers[i]===q[3]?"Correct ✓":"Incorrect / unanswered"}</span></article>`).join("")});
-  $("#againMock").addEventListener("click",()=>{ $("#mockIntro").classList.remove("hidden");$("#mockArea").innerHTML="";});
+let mockFinished=false;
+function finishMock(autoSubmitted=false){
+  if(mockFinished||!mockQuestions.length)return;mockFinished=true;clearInterval(mockTimer);
+  let score=0;mockQuestions.forEach((q,i)=>{if(mockAnswers[i]===q[3])score++;});
+  const total=mockQuestions.length,percent=Math.round(score/total*100),passed=percent>=50;
+  saved.attempted+=total;saved.correct+=score;saved.best=Math.max(saved.best,percent);persist();
+  if(window.DHPNProgress&&typeof window.DHPNProgress.recordMock==="function")window.DHPNProgress.recordMock("NHPC - PCL in Dental Hygiene",score,total,{subject:"Basic Periodontology I"});
+  $("#mockArea").innerHTML=`<div class="result"><p>${autoSubmitted?"TIME UP — AUTO SUBMITTED":"MOCK TEST COMPLETED"}</p><strong>${score}/${total}</strong><b>${percent}%</b><p>${passed?"PASS — ५०% वा बढी सही उत्तर।":"NOT PASSED — कम्तीमा ५०% सही उत्तर आवश्यक छ।"}</p><p>${total} प्रश्न • ${Object.keys(mockAnswers).length} उत्तर दिइयो</p><button class="primary" id="reviewMock">Review answers</button> <button class="secondary" id="againMock">Try again</button></div><div id="reviewList"></div>`;
+  $("#reviewMock").addEventListener("click",()=>{$("#reviewList").innerHTML=mockQuestions.map((q,i)=>`<article class="note answer-review ${mockAnswers[i]===q[3]?"review-correct":"review-wrong"}"><h3>${i+1}. ${q[0]}</h3><p>Your answer: ${mockAnswers[i]===undefined?"Not answered":q[2][mockAnswers[i]]}</p><p><b>Correct: ${q[2][q[3]]}</b></p><p>${q[4]} ${q[5]}</p><span class="pill">${mockAnswers[i]===q[3]?"Correct ✓":"Incorrect / unanswered"}</span></article>`).join("");});
+  $("#againMock").addEventListener("click",()=>{$("#mockIntro").classList.remove("hidden");$("#mockArea").innerHTML="";});
   $("#mockIntro").classList.remove("hidden");
 }
 
