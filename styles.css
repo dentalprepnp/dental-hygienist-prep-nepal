@@ -1594,3 +1594,105 @@ body[data-app-page="profile"] #studentFeedback:not(.hidden){display:block!import
   color:#a7f3c0;background:linear-gradient(145deg,#204b32,#183d29);
   box-shadow:inset 0 0 0 1px rgba(167,243,192,.10)
 }
+
+
+/* HealthPrep learning colour system: calm green for MCQ, blue for Mock, gold for results */
+.view.study-focused:has(.question),
+.view.study-focused:has(.ha-question) {
+  background:linear-gradient(180deg,#f0faf3 0%,#f8fcf9 58%,transparent 100%);
+  border-radius:20px;
+}
+.view.study-focused .question,
+.view.study-focused .ha-question {
+  background:#ffffff;
+  border:1px solid #cfe8d7;
+  border-top:3px solid #23945b;
+  box-shadow:0 7px 20px rgba(24,112,66,.07);
+}
+.view.study-focused .question .qtop,
+.view.study-focused .ha-question>small {color:#26764b}
+.view.study-focused .option,
+.view.study-focused .ha-options button {
+  background:#f7fcf8;
+  border-color:#d8e9dd;
+}
+.view.study-focused .option:hover:not(:disabled),
+.view.study-focused .ha-options button:hover:not(:disabled) {
+  background:#eaf7ee;
+  border-color:#77bd91;
+}
+#nhpcFullMock,
+#haView:has(.ha-exam-head) #haContent,
+#haView:has(.ha-test-head) #haContent {
+  background:linear-gradient(180deg,#eef5ff 0%,#f8faff 68%,transparent 100%);
+  border:1px solid #d5e3fb;
+  border-radius:18px;
+  padding:14px;
+}
+#nhpcFullMock .question,
+#haView #haContent .ha-exam-question,
+#haView #haContent .ha-question {
+  background:#fff;
+  border:1px solid #cbdcf7;
+  border-top:3px solid #477bd1;
+  border-radius:15px;
+  box-shadow:0 7px 20px rgba(49,91,160,.07);
+}
+#nhpcFullMock .mock-progress,
+#haView #haContent .ha-exam-head,
+#haView #haContent .ha-test-head {
+  background:#e0ebff;
+  border-color:#c4d7fb;
+  color:#234b86;
+}
+#nhpcFullMock .mock-nav button.current,
+#haView #haContent .ha-exam-nav.current {
+  background:#dce9ff;
+  border-color:#477bd1;
+  color:#1e4d9a;
+}
+.result,
+.answer-review {
+  border-radius:16px;
+}
+.result {
+  background:linear-gradient(145deg,#fff9e8,#fffdf6);
+  border-color:#f1dfad;
+  box-shadow:0 8px 22px rgba(168,126,31,.08);
+}
+.result strong {color:#a87516}
+:root[data-theme="dark"] .view.study-focused:has(.question),
+:root[data-theme="dark"] .view.study-focused:has(.ha-question) {
+  background:linear-gradient(180deg,#10271c 0%,#14251d 65%,transparent 100%);
+}
+:root[data-theme="dark"] .view.study-focused .question,
+:root[data-theme="dark"] .view.study-focused .ha-question {
+  background:#172d22;
+  border-color:#315c40;
+  border-top-color:#54b879;
+}
+:root[data-theme="dark"] .view.study-focused .option,
+:root[data-theme="dark"] .view.study-focused .ha-options button {
+  background:#14271d;border-color:#31533d;
+}
+:root[data-theme="dark"] #nhpcFullMock,
+:root[data-theme="dark"] #haView:has(.ha-exam-head) #haContent,
+:root[data-theme="dark"] #haView:has(.ha-test-head) #haContent {
+  background:linear-gradient(180deg,#14243b 0%,#172538 70%,transparent 100%);
+  border-color:#314c73;
+}
+:root[data-theme="dark"] #nhpcFullMock .question,
+:root[data-theme="dark"] #haView #haContent .ha-exam-question,
+:root[data-theme="dark"] #haView #haContent .ha-question {
+  background:#192b42;border-color:#344f78;border-top-color:#75a5f5;
+}
+:root[data-theme="dark"] .result {
+  background:linear-gradient(145deg,#382f1b,#28251c);
+  border-color:#66552a;
+}
+:root[data-theme="dark"] .result strong {color:#f3cd72}
+@media(max-width:520px) {
+  #nhpcFullMock,
+  #haView:has(.ha-exam-head) #haContent,
+  #haView:has(.ha-test-head) #haContent {padding:10px;border-radius:15px}
+}
