@@ -34,8 +34,14 @@
     let hasLoaded=false, loadSequence=0, authReloadQueued=false;
     function showStatus(message, kind="info") { status.textContent=message;status.dataset.kind=kind;status.classList.remove("hidden");app.classList.add("hidden"); }
     function panel(name) { root.querySelectorAll(".op-panel").forEach(x=>x.classList.add("hidden"));$(name+"Panel").classList.remove("hidden"); }
+    function isValidMcq(row) {
+      if(!row||typeof row.question!=="string"||!row.question.trim())return false;
+      if(!Array.isArray(row.options)||row.options.length!==4||row.options.some(x=>typeof x!=="string"||!x.trim()))return false;
+      const answer=Number(row.correctIndex);
+      return Number.isInteger(answer)&&answer>=0&&answer<4;
+    }
     function shuffled(row) {
-      const q={question:row.question,translation:row.translation,options:[...(row.options||[])],correctIndex:Number(row.correctIndex),explanation:row.explanation||"",explanationNe:row.explanationNe||""};
+      const q={question:row.question,translation:row.translation||"",options:[...row.options],correctIndex:Number(row.correctIndex),explanation:row.explanation||"",explanationNe:row.explanationNe||""};
       const pairs=q.options.map((option,index)=>({option,index}));
       for(let i=pairs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pairs[i],pairs[j]]=[pairs[j],pairs[i]];}
       q.options=pairs.map(x=>x.option);q.correctIndex=pairs.findIndex(x=>x.index===q.correctIndex);return q;
@@ -102,11 +108,13 @@
     }
     function showApp(rows) {
       notes=rows.filter(x=>x.content_type==="note").sort((a,b)=>a.display_order-b.display_order).map(x=>x.content_data);
-      practice=rows.filter(x=>x.content_type==="mcq").sort((a,b)=>a.display_order-b.display_order).map(x=>shuffled(x.content_data));
-      mockBank=rows.filter(x=>x.content_type==="mock").sort((a,b)=>a.display_order-b.display_order).map(x=>shuffled(x.content_data));
+      const rawPractice=rows.filter(x=>x.content_type==="mcq").sort((a,b)=>a.display_order-b.display_order).map(x=>x.content_data);
+      const rawMock=rows.filter(x=>x.content_type==="mock").sort((a,b)=>a.display_order-b.display_order).map(x=>x.content_data);
+      practice=rawPractice.filter(isValidMcq).map(shuffled);
+      mockBank=rawMock.filter(isValidMcq).map(shuffled);
       status.classList.add("hidden");app.classList.remove("hidden");
       $("notesCount").textContent=notes.length+" Notes";$("practiceCount").textContent=practice.length+" MCQs";
-      $("mockCount").textContent=mockBank.length+" Questions";$("mockInfo").textContent=mockBank.length+" प्रश्न • "+mockBank.length+" मिनेट • प्रत्येक प्रश्नको १ अंक";
+      $("mockCount").textContent=mockBank.length+" Valid MCQs";$("mockInfo").textContent=mockBank.length+" वैध MCQ प्रश्न • "+mockBank.length+" मिनेट • प्रत्येक प्रश्नको १ अंक"+(rawMock.length>mockBank.length?" । "+(rawMock.length-mockBank.length)+" लिखित/अपूर्ण प्रश्न Mock बाट हटाइएका छन्।":"");
       renderNotes();
     }
     async function load() {
