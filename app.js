@@ -209,6 +209,7 @@ if(profileForm)profileForm.addEventListener("submit",e=>{
  e.preventDefault();
  const profile={name:$("#studentName").value.trim().slice(0,50),target:$("#targetExam").value};
  localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+ notifyCloudSync();
  renderStudentProfile();
 });
 // Save each faculty's last study position for resume after visiting Home.
